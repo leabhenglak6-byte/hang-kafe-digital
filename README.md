@@ -2,7 +2,7 @@
 
 An Expo/React Native TypeScript client and a Cloudflare Worker authentication API. Authentication data is stored in its own Cloudflare D1 database. POS features and data are out of scope.
 
-The production API is configured at `https://hang-kafe-auth.leabhenglak6.workers.dev`. The Worker and D1 database are deployed online. The hostname currently fails DNS resolution, so login cannot work until Cloudflare restores the `workers.dev` hostname or a custom domain is attached.
+The production API is configured at `https://hang-kafe-auth.apihangkafedigitalcom.workers.dev`. The Worker and D1 database are deployed online. The `/health` endpoint has been verified on this hostname.
 
 ## Run the mobile client
 

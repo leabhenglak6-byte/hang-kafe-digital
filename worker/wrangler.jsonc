@@ -6,7 +6,7 @@
   "compatibility_flags": ["nodejs_compat"],
   "vars": {
     "APP_ORIGIN": "hangkafedigital://",
-    "BETTER_AUTH_URL": "https://hang-kafe-auth.leabhenglak6.workers.dev"
+    "BETTER_AUTH_URL": "https://hang-kafe-auth.apihangkafedigitalcom.workers.dev"
   },
   "workers_dev": true,
   "preview_urls": false,
