@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "hang-kafe-auth",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-16",
+  "compatibility_flags": ["nodejs_compat"],
+  "vars": {
+    "APP_ORIGIN": "hangkafedigital://",
+    "BETTER_AUTH_URL": "https://hang-kafe-auth.leabhenglak6.workers.dev"
+  },
+  "workers_dev": true,
+  "preview_urls": false,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "hang-kafe-auth",
+      "database_id": "6712903f-6eab-4f19-90ea-a8bf06b18ad4",
+      "migrations_dir": "migrations"
+    }
+  ]
+}

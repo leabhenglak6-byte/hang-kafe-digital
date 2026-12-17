@@ -1,0 +1,12 @@
+**/node_modules/
+**/.expo/
+**/dist/
+**/.dev.vars
+**/.env
+**/.env.*
+!**/.env.example
+*.tsbuildinfo
+worker/.wrangler/
+**/.wrangler*/
+**/.git-local-backup/
+**/.claude/

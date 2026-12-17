@@ -1,0 +1,17 @@
+{
+  "name": "hang-kafe-digital",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "mobile",
+    "worker"
+  ],
+  "scripts": {
+    "start": "npm run start --workspace mobile",
+    "start:android": "npm run android --workspace mobile",
+    "start:ios": "npm run ios --workspace mobile",
+    "start:web": "npm run web --workspace mobile",
+    "dev:worker": "npm run dev --workspace worker",
+    "migrate:local": "npm run migrate:local --workspace worker"
+  }
+}
