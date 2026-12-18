@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
-    "migrate:local": "wrangler d1 migrations apply hang-kafe-auth --local",
+    "migrate:local": "wrangler d1 migrations apply hang-kafe-auth --local --config wrangler.jsonc",
+    "migrate:remote": "wrangler d1 migrations apply hang-kafe-auth --remote --config wrangler.jsonc",
     "cf-typegen": "wrangler types"
   },
   "dependencies": {

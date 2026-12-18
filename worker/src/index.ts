@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { createAuth } from "./auth";
+import catalog from "./catalog";
 import type { Env } from "./types";
 
 const app = new Hono<{ Bindings: Env }>();
@@ -11,7 +12,7 @@ app.use("/*", cors({
     return allowed.includes(origin) || origin.startsWith("exp://") ? origin : undefined;
   },
   allowHeaders: ["Content-Type", "Authorization", "Cookie", "X-Requested-With"],
-  allowMethods: ["GET", "POST", "OPTIONS"],
+  allowMethods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
   exposeHeaders: ["Set-Cookie"],
   credentials: true,
 }));
@@ -42,6 +43,8 @@ app.post("/api/admin/users/:userId/role", async (c) => {
   if (!result.meta.changes) return c.json({ error: "User not found" }, 404);
   return c.json({ ok: true });
 });
+
+app.route("/api", catalog);
 
 app.all("/api/auth/*", (c) => createAuth(c.env).handler(c.req.raw));
 
