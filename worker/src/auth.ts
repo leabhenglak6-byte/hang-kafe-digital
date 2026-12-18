@@ -13,6 +13,7 @@ export function createAuth(env: Env) {
       "exp://",
       "exp://**",
       "http://localhost:8081",
+      "http://localhost:8082",
       "http://localhost:19006",
     ],
     emailAndPassword: {

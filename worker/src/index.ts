@@ -7,7 +7,7 @@ const app = new Hono<{ Bindings: Env }>();
 
 app.use("/*", cors({
   origin: (origin, c) => {
-    const allowed = ["http://localhost:8081", "http://localhost:19006", c.env.APP_ORIGIN];
+    const allowed = ["http://localhost:8081", "http://localhost:8082", "http://localhost:19006", c.env.APP_ORIGIN];
     return allowed.includes(origin) || origin.startsWith("exp://") ? origin : undefined;
   },
   allowHeaders: ["Content-Type", "Authorization", "Cookie", "X-Requested-With"],
