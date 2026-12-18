@@ -12,14 +12,14 @@ The production API is configured at `https://hang-kafe-auth.apihangkafedigitalco
 
 ## GitHub and Cloudflare
 
-The project includes `.github/workflows/deploy-worker.yml`. The workflow is manual only: pushing code to GitHub does not deploy it. When run, it applies pending remote D1 migrations and deploys the Worker.
+The project includes `.github/workflows/deploy-worker.yml`. Pushing changes to the `main` branch automatically applies pending remote D1 migrations and deploys the Worker. You can also run the workflow manually from GitHub Actions.
 
 1. Create a private GitHub repository and push the project to its `main` branch. Do not upload `.env*`, `worker/.dev.vars`, `.wrangler*`, or secrets.
 2. In GitHub repository **Settings → Secrets and variables → Actions**, create secret `CLOUDFLARE_API_TOKEN` and variable `CLOUDFLARE_ACCOUNT_ID` (use the account ID shown in your Cloudflare dashboard URL).
-3. In GitHub **Actions**, run **Deploy auth Worker** manually when you intend to deploy.
+3. Push changes to `main` to deploy automatically, or run **Deploy auth Worker** manually from GitHub **Actions**.
 4. Keep `BETTER_AUTH_SECRET` in Cloudflare Worker secrets. It is already configured there and is not needed in GitHub.
 
-GitHub stores the source and runs the manual deployment workflow. Cloudflare hosts the authentication API and database. Expo Go runs the mobile client; distributing a standalone iOS app requires a separate Expo Application Services build.
+GitHub stores the source and deploys the Worker through the automatic or manual workflow. Cloudflare hosts the authentication API and database. Expo Go runs the mobile client; distributing a standalone iOS app requires a separate Expo Application Services build.
 
 ## Database and authentication
 
