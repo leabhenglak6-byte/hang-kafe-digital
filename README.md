@@ -15,7 +15,7 @@ The production API is configured at `https://hang-kafe-auth.apihangkafedigitalco
 The project includes `.github/workflows/deploy-worker.yml`. Pushing changes to the `main` branch automatically applies pending remote D1 migrations and deploys the Worker. You can also run the workflow manually from GitHub Actions.
 
 1. Create a private GitHub repository and push the project to its `main` branch. Do not upload `.env*`, `worker/.dev.vars`, `.wrangler*`, or secrets.
-2. In GitHub repository **Settings → Secrets and variables → Actions**, create secret `CLOUDFLARE_API_TOKEN` and variable `CLOUDFLARE_ACCOUNT_ID` (use the account ID shown in your Cloudflare dashboard URL).
+2. In GitHub repository **Settings → Environments**, create or select the `CLOUDFLARE_API_TOKEN` environment. Add secret `CLOUDFLARE_API_TOKEN` and variable `CLOUDFLARE_ACCOUNT_ID` there (use the account ID shown in your Cloudflare dashboard URL).
 3. Push changes to `main` to deploy automatically, or run **Deploy auth Worker** manually from GitHub **Actions**.
 4. Keep `BETTER_AUTH_SECRET` in Cloudflare Worker secrets. It is already configured there and is not needed in GitHub.
 
