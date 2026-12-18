@@ -155,8 +155,7 @@ function AppContent() {
 
   if (screen === "login") return <LoginScreen>{loginForm()}</LoginScreen>;
 
-  const canManageCatalog = Boolean(signedInUser && "role" in signedInUser && (signedInUser.role === "owner" || signedInUser.role === "manager"));
-  if (screen === "dashboard") return <DashboardScreen userName={signedInUser?.name} wide={width >= 700} canManageCatalog={canManageCatalog} onCatalog={() => go("catalog")} onProfile={() => go("profile")} onSettings={() => go("settings")} />;
+  if (screen === "dashboard") return <DashboardScreen userName={signedInUser?.name} wide={width >= 700} onCatalog={() => go("catalog")} onProfile={() => go("profile")} onSettings={() => go("settings")} />;
 
   if (screen === "catalog") return <CatalogScreen onBack={() => go("dashboard")} />;
 

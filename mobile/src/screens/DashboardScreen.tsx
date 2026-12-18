@@ -4,9 +4,9 @@ import { LineIcon } from "../components/LineIcon";
 import { Text } from "../i18n/LocaleProvider";
 import { styles } from "../styles";
 
-type Props = { userName?: string; wide: boolean; canManageCatalog: boolean; onCatalog: () => void; onProfile: () => void; onSettings: () => void };
+type Props = { userName?: string; wide: boolean; onCatalog: () => void; onProfile: () => void; onSettings: () => void };
 
-export function DashboardScreen({ userName, wide, canManageCatalog, onCatalog, onProfile, onSettings }: Props) {
+export function DashboardScreen({ userName, wide, onCatalog, onProfile, onSettings }: Props) {
   return <SafeAreaView style={styles.safe}>
     <StatusBar style="dark" />
     <ScrollView contentContainerStyle={styles.scroll}>
@@ -23,7 +23,7 @@ export function DashboardScreen({ userName, wide, canManageCatalog, onCatalog, o
           </View>)}
         </View>
         <View style={styles.spacer} />
-        {canManageCatalog ? <Pressable accessibilityRole="button" onPress={onCatalog} style={styles.button}><Text style={styles.buttonText}>Manage catalog</Text></Pressable> : null}
+        <Pressable accessibilityRole="button" onPress={onCatalog} style={styles.button}><Text style={styles.buttonText}>Manage catalog</Text></Pressable>
         <Pressable accessibilityRole="button" onPress={onProfile} style={[styles.button, styles.secondaryButton]}><Text style={[styles.buttonText, styles.secondaryText]}>Profile</Text></Pressable>
         <Pressable accessibilityRole="button" onPress={onSettings} style={[styles.button, styles.secondaryButton]}><Text style={[styles.buttonText, styles.secondaryText]}>Settings</Text></Pressable>
       </View>
