@@ -72,7 +72,10 @@ function AppContent() {
         setScreen("login");
       }, "Account created. Please sign in.");
     }
-    return void run(() => authClient.signIn.email({ email: normalizedEmail, password, rememberMe }), "Signed in.");
+    return void run(async () => {
+      await authClient.signIn.email({ email: normalizedEmail, password, rememberMe });
+      setScreen("dashboard");
+    }, "Signed in.");
   };
 
   const go = (next: Screen) => { clearMessage(); setScreen(next); };
