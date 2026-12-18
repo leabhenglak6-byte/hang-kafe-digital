@@ -67,7 +67,10 @@ function AppContent() {
     if (screen === "register") {
       if (name.trim().length < 2) return setMessage("Enter your full name.");
       if (password !== confirmPassword) return setMessage("Your passwords do not match.");
-      return void run(() => authClient.signUp.email({ name: name.trim(), email: normalizedEmail, password }), "Account created.");
+      return void run(async () => {
+        await authClient.signUp.email({ name: name.trim(), email: normalizedEmail, password });
+        setScreen("login");
+      }, "Account created. Please sign in.");
     }
     return void run(() => authClient.signIn.email({ email: normalizedEmail, password, rememberMe }), "Signed in.");
   };
