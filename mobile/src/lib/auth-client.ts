@@ -6,9 +6,10 @@ import * as SecureStore from "expo-secure-store";
 
 export const authBaseURL = process.env.EXPO_PUBLIC_AUTH_URL ?? "https://hang-kafe-auth.apihangkafedigitalcom.workers.dev";
 const webAuthStorage = {
+  getItem: (key: string) => globalThis.localStorage?.getItem(key) ?? null,
   getItemAsync: (key: string) => AsyncStorage.getItem(key),
+  setItem: (key: string, value: string) => globalThis.localStorage?.setItem(key, value),
   setItemAsync: (key: string, value: string) => AsyncStorage.setItem(key, value),
-  deleteItemAsync: (key: string) => AsyncStorage.removeItem(key),
 };
 
 export const authClient = createAuthClient({

@@ -1,6 +1,12 @@
 import { StyleSheet } from 'react-native';
 
-const colors = { ink: "#352014", brown: "#482719", tan: "#B7875B", cream: "#F6F0E7", white: "#FFFDF9", muted: "#81746A", line: "#E6DCCF", orange: "#DD872C", orangeLight: "#F0A64F", error: "#A23B32", green: "#38734D" };
+const colors = {
+  ink: "#352014", brown: "#482719", tan: "#B7875B", cream: "#F6F0E7",
+  white: "#FFFDF9", muted: "#81746A", line: "#E6DCCF", orange: "#DD872C",
+  orangeLight: "#F0A64F", error: "#A23B32", green: "#38734D",
+  peach: "#F5C28A", peachDeep: "#D9A468", lilac: "#9B8AFB",
+  indigo: "#352A5C", indigoDeep: "#2A2049", creamSoft: "#FFF4E3",
+};
 
 const styles = StyleSheet.create({
   welcomeWide: { width: "100%", maxWidth: 760, alignSelf: "center" },
@@ -16,7 +22,15 @@ const styles = StyleSheet.create({
   button: { height: 52, borderRadius: 15, alignItems: "center", justifyContent: "center", backgroundColor: colors.brown, marginTop: 4 }, buttonText: { color: colors.white, fontWeight: "700", fontSize: 15, letterSpacing: 0.3 }, secondaryButton: { backgroundColor: colors.cream, borderWidth: 1, borderColor: colors.line, marginBottom: 10 }, secondaryText: { color: colors.brown }, disabled: { opacity: 0.7 }, message: { color: colors.error, fontSize: 13, marginBottom: 13, lineHeight: 18 }, info: { color: colors.muted, fontSize: 13, lineHeight: 19, marginBottom: 16 },
   footerRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", marginTop: 19 }, footerText: { color: colors.muted, fontSize: 13 }, linkWrap: { alignItems: "center", padding: 14 }, profilePanel: { marginTop: 4 }, profileName: { color: colors.ink, fontFamily: "Georgia", fontSize: 22, fontWeight: "700" }, profileEmail: { color: colors.muted, marginTop: 6, fontSize: 14 }, roleTag: { alignSelf: "flex-start", backgroundColor: colors.cream, paddingVertical: 6, paddingHorizontal: 11, borderRadius: 20, marginTop: 14 }, roleText: { color: colors.brown, textTransform: "capitalize", fontWeight: "700", fontSize: 12 }, spacer: { height: 27 }, footerBrand: { textAlign: "center", color: colors.tan, letterSpacing: 2.5, fontSize: 8, fontWeight: "700", marginTop: 27 },
 
-  welcomeSafe: { flex: 1, backgroundColor: colors.cream }, welcomePage: { flex: 1, backgroundColor: colors.cream, overflow: "hidden" }, welcomeBrandArea: { flex: 1, alignItems: "center", justifyContent: "center", padding: 24 }, welcomeLogo: { width: "100%", maxWidth: 390, height: "100%", maxHeight: 430 }, welcomeRingTop: { width: 210, height: 210, top: -135, left: -90, borderColor: "rgba(221,135,44,0.3)" }, welcomeRingBottom: { width: 210, height: 210, bottom: -135, right: -90, borderColor: "rgba(221,135,44,0.3)" }, welcomeBottom: { backgroundColor: colors.orange, paddingHorizontal: 24, paddingTop: 24, paddingBottom: 28, borderTopLeftRadius: 26, borderTopRightRadius: 26 }, welcomeActions: { flexDirection: "row", gap: 12, marginTop: 20 }, 
+  welcomeSafe: { flex: 1, backgroundColor: colors.cream },
+  welcomePage: { flex: 1, backgroundColor: colors.cream },
+  welcomeBrandArea: { flex: 1, alignItems: "center", justifyContent: "center", padding: 24 },
+  welcomeLogo: { width: "100%", maxWidth: 390, height: "100%", maxHeight: 430 },
+  welcomeRingTop: { width: 210, height: 210, top: -135, left: -90, borderColor: "rgba(221,135,44,0.3)" },
+  welcomeRingBottom: { width: 210, height: 210, bottom: -135, right: -90, borderColor: "rgba(221,135,44,0.3)" },
+  welcomeBottom: { backgroundColor: colors.orange, paddingHorizontal: 24, paddingTop: 24, paddingBottom: 28, borderTopLeftRadius: 26, borderTopRightRadius: 26 },
+  welcomeActions: { flexDirection: "row", gap: 12, marginTop: 20 },
+
   loginSafe: { flex: 1, backgroundColor: colors.cream }, phoneLoginScroll: { flexGrow: 1 }, phoneLoginPage: { flexGrow: 1, backgroundColor: colors.cream },
   phoneLoginHero: { minHeight: 306, backgroundColor: colors.orange, paddingTop: 25, paddingBottom: 52, paddingHorizontal: 24, justifyContent: "space-between", alignItems: "center", overflow: "hidden" },
   decorRing: { position: "absolute", borderRadius: 999, borderWidth: 1, borderColor: "rgba(255,253,249,0.42)" },
@@ -36,16 +50,125 @@ const styles = StyleSheet.create({
   tabletFormPanel: { flex: 1, justifyContent: "center", paddingHorizontal: 50, paddingVertical: 38, backgroundColor: colors.white }, tabletFormHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 31 }, eyebrow: { color: colors.tan, fontSize: 9, fontWeight: "800", letterSpacing: 2.1 }, registerTopLink: { color: colors.brown, fontSize: 12, fontWeight: "800" },
   referenceSignInButton: { height: 50, borderRadius: 26, borderWidth: 2, borderColor: colors.orange, alignItems: "center", justifyContent: "center", flexDirection: "row", backgroundColor: colors.brown, marginTop: 3 }, referenceButtonCup: { marginRight: 7 }, referenceSignInText: { color: colors.white, fontSize: 14, fontWeight: "800" },
   tabletLoginTitle: { color: colors.ink, fontSize: 28, fontWeight: "800", letterSpacing: 0.1 }, tabletLoginSubtitle: { color: colors.muted, fontSize: 13, marginTop: 5, marginBottom: 26 }, tabletSecureNote: { color: colors.muted, fontSize: 11, textAlign: "center", marginTop: 20 },
-  welcomeTopBar: { minHeight: 68, paddingHorizontal: 22, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  welcomeBrandLockup: { flexDirection: "row", alignItems: "center", gap: 10 }, welcomeSmallLogo: { width: 42, height: 42, borderRadius: 13 }, welcomeBrand: { color: colors.ink, fontSize: 13, fontWeight: "900", letterSpacing: 1.7 }, welcomeBrandSub: { marginTop: 2, color: colors.tan, fontSize: 8, fontWeight: "800", letterSpacing: 3.3 },
-  welcomeLanguagePill: { flexDirection: "row", padding: 4, borderRadius: 24, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line, shadowColor: colors.ink, shadowOpacity: 0.06, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 2 },
-  welcomeLanguageOption: { minWidth: 45, height: 34, paddingHorizontal: 10, borderRadius: 18, alignItems: "center", justifyContent: "center" }, welcomeLanguageSelected: { backgroundColor: colors.brown }, welcomeLanguageText: { color: colors.brown, fontSize: 11, fontWeight: "800" }, welcomeLanguageSelectedText: { color: colors.white },
-  welcomeHero: { flex: 1, minHeight: 220, marginHorizontal: 18, marginTop: 8, marginBottom: -27, borderRadius: 32, backgroundColor: "#EFD5B8", alignItems: "center", justifyContent: "center", overflow: "hidden" }, welcomeHeroGlow: { position: "absolute", width: 230, height: 230, borderRadius: 115, backgroundColor: "rgba(255,253,249,0.38)" },
-  welcomeCupHalo: { width: 146, height: 146, borderRadius: 73, backgroundColor: "#D89C62", borderWidth: 10, borderColor: "rgba(255,253,249,0.7)", alignItems: "center", justifyContent: "center", shadowColor: colors.brown, shadowOpacity: 0.15, shadowRadius: 18, shadowOffset: { width: 0, height: 9 }, elevation: 5 }, welcomeCupBadge: { width: 92, height: 92, borderRadius: 46, alignItems: "center", justifyContent: "center", backgroundColor: colors.brown }, welcomeSteamOne: { position: "absolute", width: 12, height: 23, borderRadius: 10, borderWidth: 2, borderColor: colors.white, borderBottomColor: "transparent", borderLeftColor: "transparent", top: -19, left: 55, transform: [{ rotate: "-18deg" }] }, welcomeSteamTwo: { position: "absolute", width: 12, height: 23, borderRadius: 10, borderWidth: 2, borderColor: colors.white, borderBottomColor: "transparent", borderLeftColor: "transparent", top: -24, right: 52, transform: [{ rotate: "15deg" }] }, welcomeEyebrow: { position: "absolute", bottom: 27, color: colors.brown, fontSize: 9, fontWeight: "900", letterSpacing: 2.1 },
-  welcomeCard: { width: "100%", maxWidth: 540, alignSelf: "center", backgroundColor: colors.white, borderRadius: 30, paddingHorizontal: 27, paddingTop: 26, paddingBottom: 19, shadowColor: colors.ink, shadowOpacity: 0.12, shadowRadius: 22, shadowOffset: { width: 0, height: 9 }, elevation: 7 }, welcomeCardHandle: { width: 38, height: 4, borderRadius: 4, backgroundColor: colors.line, alignSelf: "center", marginBottom: 22 },
-  welcomeHeading: { color: colors.ink, fontFamily: "Georgia", fontSize: 26, fontWeight: "700", textAlign: "center" }, welcomeDescription: { color: colors.muted, fontSize: 14, lineHeight: 21, marginTop: 10, marginBottom: 20, textAlign: "center", alignSelf: "center", maxWidth: 390 },
-  welcomePrimary: { minHeight: 54, borderRadius: 17, backgroundColor: colors.brown, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 9, shadowColor: colors.brown, shadowOpacity: 0.2, shadowRadius: 8, shadowOffset: { width: 0, height: 4 }, elevation: 3 }, welcomePrimaryText: { color: colors.white, fontSize: 15, fontWeight: "800" }, welcomeArrow: { color: colors.white, fontSize: 21, lineHeight: 23, fontWeight: "700" },
-  welcomeSecondary: { minHeight: 52, borderRadius: 17, marginTop: 10, borderWidth: 1, borderColor: colors.line, backgroundColor: "#FFFCF8", alignItems: "center", justifyContent: "center" }, welcomeSecondaryText: { color: colors.brown, fontSize: 14, fontWeight: "800" }, welcomeFooter: { color: colors.tan, textAlign: "center", letterSpacing: 2.2, fontSize: 8, fontWeight: "800", marginTop: 20 },
+
+  // ─── WELCOME ───
+  welcomeTopBar: {
+    minHeight: 68, paddingHorizontal: 22, paddingTop: 6,
+    flexDirection: "row", alignItems: "center", justifyContent: "flex-end",
+  },
+  welcomeLanguagePill: {
+    flexDirection: "row", padding: 4, borderRadius: 999,
+    backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line,
+    shadowColor: colors.ink, shadowOpacity: 0.08, shadowRadius: 10,
+    shadowOffset: { width: 0, height: 4 }, elevation: 3,
+  },
+  welcomeLanguageOption: {
+    minWidth: 48, height: 34, paddingHorizontal: 12,
+    borderRadius: 999, alignItems: "center", justifyContent: "center",
+  },
+  welcomeLanguageSelected: { backgroundColor: colors.brown },
+  welcomeLanguageText: { color: colors.brown, fontSize: 11, fontWeight: "800" },
+  welcomeLanguageSelectedText: { color: colors.white },
+
+  welcomeBody: { flex: 1, paddingHorizontal: 18, paddingBottom: 22, gap: 16 },
+  welcomeBodyWide: {
+    flexDirection: "row", alignItems: "stretch", gap: 22,
+    paddingHorizontal: 28, paddingBottom: 28,
+    maxWidth: 980, width: "100%", alignSelf: "center",
+  },
+
+  welcomeHero: {
+    minHeight: 320, borderRadius: 30, backgroundColor: colors.creamSoft,
+    alignItems: "center", justifyContent: "center",
+    borderWidth: 1, borderColor: "rgba(217,164,104,0.35)",
+    overflow: "hidden", paddingVertical: 36, paddingHorizontal: 22,
+  },
+  welcomeHeroWide: { flex: 1, minHeight: 0 },
+  welcomeHeroGlow: {
+    position: "absolute", width: 260, height: 260, borderRadius: 130,
+    backgroundColor: "rgba(255,255,255,0.65)", top: "12%",
+  },
+  welcomeLogoOuterRing: {
+    padding: 8, borderRadius: 42,
+    backgroundColor: "rgba(255,253,249,0.85)",
+    borderWidth: 1, borderColor: colors.peach,
+    shadowColor: colors.brown, shadowOpacity: 0.14, shadowRadius: 16,
+    shadowOffset: { width: 0, height: 8 }, elevation: 5,
+  },
+  welcomeHeroLogoWrap: {
+    width: 112, height: 112, borderRadius: 32,
+    backgroundColor: colors.white, alignItems: "center", justifyContent: "center",
+    overflow: "hidden",
+  },
+  welcomeHeroLogo: { width: "100%", height: "100%" },
+  welcomeHeroBrand: {
+    color: colors.ink, fontSize: 22, fontWeight: "900",
+    letterSpacing: 3, marginTop: 20,
+  },
+  welcomeHeroSubPill: {
+    marginTop: 8, paddingHorizontal: 14, paddingVertical: 5,
+    borderRadius: 999, backgroundColor: colors.white,
+    borderWidth: 1, borderColor: colors.line,
+  },
+  welcomeHeroBrandSub: {
+    color: colors.tan, fontSize: 10, fontWeight: "800", letterSpacing: 3.5,
+  },
+  welcomeHeroTaglinePill: {
+    marginTop: 22, paddingHorizontal: 16, paddingVertical: 8,
+    borderRadius: 999, backgroundColor: colors.peach,
+  },
+  welcomeHeroTagline: {
+    color: colors.ink, fontSize: 9, fontWeight: "900",
+    letterSpacing: 1.8, textAlign: "center",
+  },
+
+  welcomeCard: {
+    backgroundColor: colors.peach, borderRadius: 30,
+    paddingHorizontal: 24, paddingTop: 12, paddingBottom: 20,
+    shadowColor: colors.ink, shadowOpacity: 0.18, shadowRadius: 22,
+    shadowOffset: { width: 0, height: 10 }, elevation: 8,
+  },
+  welcomeCardWide: { flex: 1, justifyContent: "center" },
+  welcomeCardHandle: {
+    width: 42, height: 5, borderRadius: 3,
+    backgroundColor: colors.peachDeep, alignSelf: "center", marginBottom: 12,
+  },
+  welcomePerforation: {
+    height: 1, marginBottom: 16,
+    borderBottomWidth: 1, borderBottomColor: colors.peachDeep, borderStyle: "dashed",
+  },
+  welcomeHeading: {
+    color: colors.ink, fontFamily: "Georgia", fontSize: 25,
+    fontWeight: "700", textAlign: "center",
+  },
+  welcomeDescription: {
+    color: "#5A4A82", fontSize: 14, lineHeight: 21,
+    marginTop: 10, marginBottom: 20, textAlign: "center",
+    alignSelf: "center", maxWidth: 390,
+  },
+  welcomePrimary: {
+    minHeight: 54, borderRadius: 999, backgroundColor: colors.brown,
+    flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 9,
+    shadowColor: colors.brown, shadowOpacity: 0.24, shadowRadius: 10,
+    shadowOffset: { width: 0, height: 5 }, elevation: 4,
+  },
+  welcomePrimaryText: { color: colors.white, fontSize: 15, fontWeight: "800" },
+  welcomeArrow: { color: colors.peach, fontSize: 21, lineHeight: 23, fontWeight: "700" },
+  welcomeSecondary: {
+    minHeight: 52, borderRadius: 999, marginTop: 12,
+    borderWidth: 1, borderColor: colors.peachDeep,
+    backgroundColor: colors.creamSoft, alignItems: "center", justifyContent: "center",
+  },
+  welcomeSecondaryText: { color: colors.brown, fontSize: 14, fontWeight: "800" },
+  welcomeFooterPill: {
+    alignSelf: "center", marginTop: 20,
+    backgroundColor: colors.indigoDeep, borderRadius: 999,
+    paddingHorizontal: 16, paddingVertical: 8,
+  },
+  welcomeFooter: {
+    color: colors.peach, textAlign: "center",
+    letterSpacing: 1.8, fontSize: 9, fontWeight: "800",
+  },
 });
 
 export { colors, styles };
