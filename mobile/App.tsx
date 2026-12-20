@@ -77,7 +77,9 @@ function AppContent() {
     }
     return void run(async () => {
       const result = await authClient.signIn.email({ email: normalizedEmail, password, rememberMe });
-      if (result.data?.token) await storeAuthToken(result.data.token);
+      if (result.error) throw new Error(result.error.message || "Sign-in failed.");
+      if (!result.data?.token) throw new Error("The Worker did not return an API session token. Deploy the latest Worker, then sign in again.");
+      await storeAuthToken(result.data.token);
       setScreen("dashboard");
     }, "Signed in.");
   };

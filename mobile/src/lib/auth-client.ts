@@ -14,15 +14,24 @@ const webAuthStorage = {
 };
 
 export async function getAuthToken() {
-  return Platform.OS === "web"
-    ? globalThis.localStorage?.getItem(bearerTokenKey) ?? undefined
-    : (await SecureStore.getItemAsync(bearerTokenKey)) ?? undefined;
+  if (Platform.OS === "web") {
+    try {
+      const browserToken = globalThis.localStorage?.getItem(bearerTokenKey);
+      if (browserToken) return browserToken;
+    } catch {}
+    return (await AsyncStorage.getItem(bearerTokenKey)) ?? undefined;
+  }
+  return (await SecureStore.getItemAsync(bearerTokenKey)) ?? undefined;
 }
 
 export async function storeAuthToken(token: string | null) {
   if (Platform.OS === "web") {
-    if (token) globalThis.localStorage?.setItem(bearerTokenKey, token);
-    else globalThis.localStorage?.removeItem(bearerTokenKey);
+    try {
+      if (token) globalThis.localStorage?.setItem(bearerTokenKey, token);
+      else globalThis.localStorage?.removeItem(bearerTokenKey);
+    } catch {}
+    if (token) await AsyncStorage.setItem(bearerTokenKey, token);
+    else await AsyncStorage.removeItem(bearerTokenKey);
   } else if (token) await SecureStore.setItemAsync(bearerTokenKey, token);
   else await SecureStore.deleteItemAsync(bearerTokenKey);
 }
