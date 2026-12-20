@@ -41,7 +41,13 @@ export const authClient = createAuthClient({
   fetchOptions: {
     timeout: 15_000,
     credentials: "include",
-    auth: { type: "Bearer", token: getAuthToken },
+    onRequest: async (request) => {
+      const path = new URL(request.url).pathname;
+      if (path.endsWith("/sign-in/email") || path.endsWith("/sign-up/email")) return;
+      const token = await getAuthToken();
+      if (token) request.headers.set("Authorization", `Bearer ${token}`);
+      return request;
+    },
     onSuccess: async ({ request, response }) => {
       const token = response.headers.get("set-auth-token");
       if (token) await storeAuthToken(token);
