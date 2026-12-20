@@ -12,7 +12,7 @@ import {
 } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { colors, styles } from "./src/styles";
-import { authClient } from "./src/lib/auth-client";
+import { authClient, storeAuthToken } from "./src/lib/auth-client";
 import { LineIcon } from "./src/components/LineIcon";
 import { LanguageSelector, LocaleProvider, Text, useLocale } from "./src/i18n/LocaleProvider";
 import { useNetworkState } from "expo-network";
@@ -76,7 +76,8 @@ function AppContent() {
       }, "Account created. Please sign in.");
     }
     return void run(async () => {
-      await authClient.signIn.email({ email: normalizedEmail, password, rememberMe });
+      const result = await authClient.signIn.email({ email: normalizedEmail, password, rememberMe });
+      if (result.data?.token) await storeAuthToken(result.data.token);
       setScreen("dashboard");
     }, "Signed in.");
   };

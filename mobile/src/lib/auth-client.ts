@@ -19,7 +19,7 @@ export async function getAuthToken() {
     : (await SecureStore.getItemAsync(bearerTokenKey)) ?? undefined;
 }
 
-async function storeAuthToken(token: string | null) {
+export async function storeAuthToken(token: string | null) {
   if (Platform.OS === "web") {
     if (token) globalThis.localStorage?.setItem(bearerTokenKey, token);
     else globalThis.localStorage?.removeItem(bearerTokenKey);
