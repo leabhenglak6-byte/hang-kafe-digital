@@ -11,7 +11,7 @@ app.use("/*", cors({
     const allowed = ["http://localhost:8081", "http://localhost:8082", "http://localhost:19006", c.env.APP_ORIGIN];
     return allowed.includes(origin) || origin.startsWith("exp://") ? origin : undefined;
   },
-  allowHeaders: ["Content-Type", "Authorization", "Cookie", "X-Requested-With"],
+  allowHeaders: ["Content-Type", "Authorization", "Cookie", "X-Requested-With", "X-Auth-Cookie"],
   allowMethods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
   exposeHeaders: ["Set-Cookie"],
   credentials: true,
