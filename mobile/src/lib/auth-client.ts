@@ -5,6 +5,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as SecureStore from "expo-secure-store";
 
 export const authBaseURL = process.env.EXPO_PUBLIC_AUTH_URL ?? "https://hang-kafe-auth.apihangkafedigitalcom.workers.dev";
+const bearerTokenKey = "hang-kafe-auth_bearer_token";
 const webAuthStorage = {
   getItem: (key: string) => globalThis.localStorage?.getItem(key) ?? null,
   getItemAsync: (key: string) => AsyncStorage.getItem(key),
@@ -12,11 +13,31 @@ const webAuthStorage = {
   setItemAsync: (key: string, value: string) => AsyncStorage.setItem(key, value),
 };
 
+export async function getAuthToken() {
+  return Platform.OS === "web"
+    ? globalThis.localStorage?.getItem(bearerTokenKey) ?? undefined
+    : (await SecureStore.getItemAsync(bearerTokenKey)) ?? undefined;
+}
+
+async function storeAuthToken(token: string | null) {
+  if (Platform.OS === "web") {
+    if (token) globalThis.localStorage?.setItem(bearerTokenKey, token);
+    else globalThis.localStorage?.removeItem(bearerTokenKey);
+  } else if (token) await SecureStore.setItemAsync(bearerTokenKey, token);
+  else await SecureStore.deleteItemAsync(bearerTokenKey);
+}
+
 export const authClient = createAuthClient({
   baseURL: authBaseURL,
   fetchOptions: {
     timeout: 15_000,
     credentials: "include",
+    auth: { type: "Bearer", token: getAuthToken },
+    onSuccess: async ({ request, response }) => {
+      const token = response.headers.get("set-auth-token");
+      if (token) await storeAuthToken(token);
+      if (String(request.url).endsWith("/sign-out")) await storeAuthToken(null);
+    },
   },
   plugins: [
     expoClient({

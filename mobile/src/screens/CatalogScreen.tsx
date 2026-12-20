@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, Platform, Pressable, SafeAreaView, ScrollView, StyleSheet, TextInput, View } from "react-native";
+import { ActivityIndicator, Pressable, SafeAreaView, ScrollView, StyleSheet, TextInput, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
-import { authBaseURL, authClient } from "../lib/auth-client";
+import { authBaseURL, getAuthToken } from "../lib/auth-client";
 import { Text } from "../i18n/LocaleProvider";
 
 type Category = { id: string; name: string; description: string | null; image_url: string | null; is_active: number };
@@ -20,13 +20,13 @@ const s = StyleSheet.create({
 });
 
 async function api<T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
-  const cookie = Platform.OS === "web" ? "" : await authClient.getCookie();
-  if (Platform.OS !== "web" && !cookie) throw new Error("No saved sign-in session was found. Sign out and sign in again.");
+  const token = await getAuthToken();
+  if (!token) throw new Error("No saved API session was found. Sign out and sign in again after the Worker update.");
   const response = await fetch(`${authBaseURL}${path}`, {
     method: init.method ?? "GET",
-    headers: { "Content-Type": "application/json", ...(Platform.OS !== "web" && cookie ? { Cookie: cookie } : {}) },
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
     body: init.body === undefined ? undefined : JSON.stringify(init.body),
-    credentials: Platform.OS === "web" ? "include" : "omit",
+    credentials: "omit",
   });
   const payload = await response.json() as T & { error?: string };
   if (!response.ok) throw new Error(payload.error || `Request failed (${response.status}).`);

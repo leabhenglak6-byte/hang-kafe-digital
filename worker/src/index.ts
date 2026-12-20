@@ -13,7 +13,7 @@ app.use("/*", cors({
   },
   allowHeaders: ["Content-Type", "Authorization", "Cookie", "X-Requested-With"],
   allowMethods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-  exposeHeaders: ["Set-Cookie"],
+  exposeHeaders: ["Set-Cookie", "Set-Auth-Token"],
   credentials: true,
 }));
 

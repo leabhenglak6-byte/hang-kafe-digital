@@ -1,4 +1,5 @@
 import { betterAuth } from "better-auth";
+import { bearer } from "better-auth/plugins";
 import { expo } from "@better-auth/expo";
 import type { Env } from "./types";
 
@@ -31,7 +32,7 @@ export function createAuth(env: Env) {
         },
       },
     },
-    plugins: [expo()],
+    plugins: [expo(), bearer()],
     advanced: {
       // The browser client runs on a separate origin from the Worker, so its
       // session cookie must be sent with credentialed cross-origin requests.
