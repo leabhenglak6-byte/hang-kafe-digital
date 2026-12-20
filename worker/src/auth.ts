@@ -33,6 +33,9 @@ export function createAuth(env: Env) {
     },
     plugins: [expo()],
     advanced: {
+      // The browser client runs on a separate origin from the Worker, so its
+      // session cookie must be sent with credentialed cross-origin requests.
+      defaultCookieAttributes: { sameSite: "none", secure: true },
       ipAddress: { ipAddressHeaders: ["cf-connecting-ip"] },
     },
   });

@@ -20,11 +20,11 @@ const s = StyleSheet.create({
 });
 
 async function api<T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
-  const cookie = await authClient.getCookie();
-  if (!cookie) throw new Error("No saved sign-in session was found. Sign out and sign in again.");
+  const cookie = Platform.OS === "web" ? "" : await authClient.getCookie();
+  if (Platform.OS !== "web" && !cookie) throw new Error("No saved sign-in session was found. Sign out and sign in again.");
   const response = await fetch(`${authBaseURL}${path}`, {
     method: init.method ?? "GET",
-    headers: { "Content-Type": "application/json", ...(Platform.OS === "web" && cookie ? { "X-Auth-Cookie": cookie } : Platform.OS !== "web" && cookie ? { Cookie: cookie } : {}) },
+    headers: { "Content-Type": "application/json", ...(Platform.OS !== "web" && cookie ? { Cookie: cookie } : {}) },
     body: init.body === undefined ? undefined : JSON.stringify(init.body),
     credentials: Platform.OS === "web" ? "include" : "omit",
   });

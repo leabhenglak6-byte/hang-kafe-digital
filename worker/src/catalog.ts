@@ -34,10 +34,7 @@ const dbError = (c: Context<CatalogEnv>, error: unknown) => {
 };
 
 api.use("*", async (c, next) => {
-  const headers = new Headers(c.req.raw.headers);
-  const forwardedCookie = c.req.header("x-auth-cookie");
-  if (forwardedCookie && !headers.has("cookie")) headers.set("cookie", forwardedCookie);
-  const session = await createAuth(c.env).api.getSession({ headers });
+  const session = await createAuth(c.env).api.getSession({ headers: c.req.raw.headers });
   if (!session) return fail(c, "Authentication required.", 401);
   if (session.user.role !== "owner" && session.user.role !== "manager") return fail(c, "You do not have permission to manage the catalog.", 403);
   c.set("actorId", session.user.id);

@@ -16,6 +16,7 @@ export const authClient = createAuthClient({
   baseURL: authBaseURL,
   fetchOptions: {
     timeout: 15_000,
+    credentials: "include",
   },
   plugins: [
     expoClient({
