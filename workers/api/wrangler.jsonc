@@ -1,0 +1,11 @@
+{
+  "name": "hang-kafe-pos-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-24",
+  "r2_buckets": [
+    {
+      "binding": "POS_IMAGES",
+      "bucket_name": "hang-kafe-pos-images"
+    }
+  ]
+}

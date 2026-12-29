@@ -4,7 +4,10 @@
   "private": true,
   "workspaces": [
     "mobile",
-    "worker"
+    "worker",
+    "apps/*",
+    "packages/*",
+    "workers/*"
   ],
   "scripts": {
     "start": "npm run start --workspace mobile",
@@ -12,6 +15,14 @@
     "start:ios": "npm run ios --workspace mobile",
     "start:web": "npm run web --workspace mobile",
     "dev:worker": "npm run dev --workspace worker",
-    "migrate:local": "npm run migrate:local --workspace worker"
+    "migrate:local": "npm run migrate:local --workspace worker",
+    "dev:web": "npm run dev --workspace @pos/web",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "node --test packages/*/test/*.test.mjs workers/api/test/*.test.mjs",
+    "lint:mobile": "npm run lint --workspace mobile",
+    "dev:api": "npm run dev --workspace @pos/api"
+  },
+  "engines": {
+    "node": ">=22.18.0"
   }
 }

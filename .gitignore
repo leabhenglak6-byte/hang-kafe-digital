@@ -10,3 +10,6 @@ worker/.wrangler/
 **/.wrangler*/
 **/.git-local-backup/
 **/.claude/
+
+**/.next/
+**/out/

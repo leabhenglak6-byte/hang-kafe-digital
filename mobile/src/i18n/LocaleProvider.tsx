@@ -1,3 +1,4 @@
+import { isLocale, type Locale } from "../../../packages/shared/src/index";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text as NativeText, View, type TextProps } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -6,7 +7,7 @@ import { NotoSansKhmer_400Regular, NotoSansKhmer_700Bold } from "@expo-google-fo
 import en from "./en.json";
 import km from "./km.json";
 
-export type Locale = "en" | "km";
+export type { Locale } from "../../../packages/shared/src/index";
 const storageKey = "hang-kafe-language";
 const LocaleContext = createContext<{ locale: Locale; setLocale: (locale: Locale) => void; translate: (text: string) => string }>({
   locale: "en", setLocale: () => {}, translate: (text) => text,
@@ -18,7 +19,7 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
   const [fontsLoaded, fontError] = useFonts({ NotoKhmer: NotoSansKhmer_400Regular, NotoKhmerBold: NotoSansKhmer_700Bold });
   useEffect(() => {
     AsyncStorage.getItem(storageKey).then((value) => {
-      if (value === "en" || value === "km") updateLocale(value);
+      if (isLocale(value)) updateLocale(value);
     }).catch(() => {}).finally(() => setReady(true));
   }, []);
   const setLocale = (value: Locale) => {

@@ -34,6 +34,9 @@ const dbError = (c: Context<CatalogEnv>, error: unknown) => {
 };
 
 api.use("*", async (c, next) => {
+  const requestPath = new URL(c.req.url).pathname;
+  const isCatalogPath = /\/api\/(?:categories|revenue-groups|products|variants|modifier-groups|modifier-options)(?:\/|$)/.test(requestPath);
+  if (!isCatalogPath) return next();
   const session = await createAuth(c.env).api.getSession({ headers: c.req.raw.headers });
   if (!session) return fail(c, "Authentication required.", 401);
   if (session.user.role !== "owner" && session.user.role !== "manager") return fail(c, "You do not have permission to manage the catalog.", 403);

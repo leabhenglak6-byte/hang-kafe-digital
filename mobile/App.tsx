@@ -71,7 +71,13 @@ function AppContent() {
       if (name.trim().length < 2) return setMessage("Enter your full name.");
       if (password !== confirmPassword) return setMessage("Your passwords do not match.");
       return void run(async () => {
-        await authClient.signUp.email({ name: name.trim(), email: normalizedEmail, password });
+        const result = await authClient.signUp.email({ name: name.trim(), email: normalizedEmail, password });
+        if (result.error) {
+          const failure = result.error as { message?: string; code?: string; status?: number; statusText?: string };
+          const details = [failure.message, failure.code, failure.statusText, failure.status ? `HTTP ${failure.status}` : ""].filter(Boolean);
+          throw new Error(details.join(" · ") || "Account creation failed without an error message.");
+        }
+        if (result.data?.token) await storeAuthToken(result.data.token);
         setScreen("login");
       }, "Account created. Please sign in.");
     }

@@ -1,0 +1,4 @@
+-- Phase 2 seed notes.
+-- Tenant records require an authenticated Supabase Auth user (`auth.users`).
+-- Register through the Web/Mobile UI, then create your business & first branch
+-- via the onboarding flow (which calls `public.create_business_with_branch`).
