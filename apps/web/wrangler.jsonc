@@ -1,0 +1,11 @@
+{
+  "name": "hang-kafe-pos",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-29",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "workers_dev": true
+}

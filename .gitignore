@@ -13,3 +13,5 @@ worker/.wrangler/
 
 **/.next/
 **/out/
+**/.open-next/
+.build-tmp/
