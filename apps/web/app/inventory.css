@@ -1,0 +1,1481 @@
+/* ==========================================================================
+   Inventory Dashboard Redesign — cohesive soft-lavender POS light system
+   ========================================================================== */
+
+.invRedesign {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  color: #2c2040;
+}
+
+/* Header row */
+.invHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.invHeaderTitle {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.invHeaderTitle h2 {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 750;
+  letter-spacing: -0.025em;
+  color: #25193a;
+}
+
+.invHeaderTitle p {
+  margin: 0;
+  font-size: 0.86rem;
+  color: #746684;
+}
+
+.invHeaderActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.invBtnPrimary,
+.invBtnSecondary,
+.invBtnGhost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 15px;
+  border-radius: 12px;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+  white-space: nowrap;
+}
+
+.invBtnPrimary {
+  border: 0;
+  background: #65449a;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(101, 68, 154, 0.22);
+}
+
+.invBtnPrimary:hover:not(:disabled) {
+  background: #563788;
+}
+
+.invBtnSecondary {
+  border: 1px solid #dcd1eb;
+  background: #ffffff;
+  color: #4a346d;
+}
+
+.invBtnSecondary:hover:not(:disabled) {
+  background: #f6f1fc;
+  border-color: #c8b6e1;
+}
+
+.invBtnGhost {
+  border: 1px solid transparent;
+  background: #f2ecf9;
+  color: #543b78;
+}
+
+.invBtnGhost:hover:not(:disabled) {
+  background: #e7ddf5;
+}
+
+.invBtnPrimary:disabled,
+.invBtnSecondary:disabled,
+.invBtnGhost:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.invBtnPrimary:active:not(:disabled),
+.invBtnSecondary:active:not(:disabled),
+.invBtnGhost:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+/* KPI summary cards */
+.invKpiGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.invKpiCard {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  border: 1.5px solid transparent;
+  border-radius: 20px;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  transition: transform 0.14s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+.invKpiCard:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(48, 30, 74, 0.08);
+}
+
+.invKpiCard:focus-visible {
+  outline: 2px solid #65449a;
+  outline-offset: 2px;
+}
+
+.invKpiCard.out {
+  background: #fff0ec;
+  border-color: #f8d4ca;
+  color: #8b3324;
+}
+
+.invKpiCard.out[aria-pressed="true"] {
+  border-color: #d95a45;
+  box-shadow: 0 0 0 3px rgba(217, 90, 69, 0.15);
+}
+
+.invKpiCard.low {
+  background: #fff8df;
+  border-color: #f2e0a5;
+  color: #7c5812;
+}
+
+.invKpiCard.low[aria-pressed="true"] {
+  border-color: #d4941a;
+  box-shadow: 0 0 0 3px rgba(212, 148, 26, 0.16);
+}
+
+.invKpiCard.ok {
+  background: #eafaf2;
+  border-color: #c2ebd6;
+  color: #165e41;
+}
+
+.invKpiCard.ok[aria-pressed="true"] {
+  border-color: #219363;
+  box-shadow: 0 0 0 3px rgba(33, 147, 99, 0.16);
+}
+
+.invKpiIcon {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.78);
+}
+
+.invKpiText {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.invKpiLabel {
+  font-size: 0.8rem;
+  font-weight: 650;
+  opacity: 0.86;
+}
+
+.invKpiValue {
+  font-size: clamp(1.35rem, 2.5vw, 1.85rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.invKpiHint {
+  font-size: 0.72rem;
+  opacity: 0.72;
+}
+
+/* Attention banner */
+.invAttentionBanner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  padding: 12px 16px;
+  border: 1px solid #f0d7b1;
+  border-radius: 16px;
+  background: linear-gradient(90deg, #fff6e8 0%, #fffaf2 100%);
+  color: #79420e;
+}
+
+.invAttentionInfo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.invAttentionDot {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  background: #fde7c4;
+  color: #9f5212;
+}
+
+.invAttentionBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: #9f5212;
+  color: #ffffff;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.invAttentionBtn:hover {
+  background: #84420d;
+}
+
+/* Unified command toolbar */
+.invToolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px;
+  border: 1px solid #e7dff1;
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: 0 2px 10px rgba(45, 29, 71, 0.04);
+}
+
+.invSegmented {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 13px;
+  background: #f1ebf8;
+}
+
+.invSegmented button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #5b4677;
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+  white-space: nowrap;
+}
+
+.invSegmented button[aria-pressed="true"] {
+  background: #ffffff;
+  color: #3f2863;
+  box-shadow: 0 1px 4px rgba(48, 28, 78, 0.12);
+}
+
+.invSegmentedCount {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #e5daf5;
+  color: #4f3577;
+  font-size: 0.72rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.invToolbarRight {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 260px;
+  justify-content: flex-end;
+}
+
+.invSearchBox {
+  position: relative;
+  flex: 1 1 200px;
+  max-width: 340px;
+  min-width: 160px;
+}
+
+.invSearchBox input {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid #e1d7ef;
+  border-radius: 12px;
+  background: #faf8fd;
+  color: #2c2040;
+  font: inherit;
+  font-size: 0.86rem;
+  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.invSearchBox input::placeholder {
+  color: #8b7f9a;
+}
+
+.invSearchBox input:focus {
+  outline: none;
+  background: #ffffff;
+  border-color: #7c5cb0;
+  box-shadow: 0 0 0 3px rgba(124, 92, 176, 0.14);
+}
+
+.invDisplayToggle {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 11px;
+  background: #f1ebf8;
+  gap: 2px;
+}
+
+.invDisplayToggle button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 34px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #65527d;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.invDisplayToggle button[aria-pressed="true"] {
+  background: #ffffff;
+  color: #3f2863;
+  box-shadow: 0 1px 3px rgba(48, 28, 78, 0.12);
+}
+
+/* Status banner messages */
+.invStatusNote {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #eef8f2;
+  border: 1px solid #c6ebd5;
+  color: #1c5f42;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.invErrorNote {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #fff1ee;
+  border: 1px solid #f4cbc2;
+  color: #8c2f20;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+/* Surface panel for forms / PO / count list */
+.invPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  border: 1px solid #e4dbef;
+  border-radius: 22px;
+  background: #ffffff;
+  box-shadow: 0 8px 24px rgba(44, 27, 72, 0.06);
+  animation: invSlideIn 0.2s ease;
+}
+
+@keyframes invSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.invPanelHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.invPanelHead h3 {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 750;
+  color: #261a3b;
+}
+
+.invPanelSub {
+  margin: 0;
+  font-size: 0.84rem;
+  color: #746684;
+}
+
+.invPanelClose {
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid #e4dbef;
+  border-radius: 10px;
+  background: #f8f5fc;
+  color: #574175;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.invPanelClose:hover {
+  background: #ede5f7;
+}
+
+.invFormFields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+.invField {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 0.8rem;
+  font-weight: 650;
+  color: #524069;
+  min-width: 0;
+}
+
+.invField input,
+.invField select {
+  width: 100%;
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid #ddd2ec;
+  border-radius: 12px;
+  background: #faf8fd;
+  color: #261a3b;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.invField input:focus,
+.invField select:focus {
+  outline: none;
+  background: #ffffff;
+  border-color: #7c5cb0;
+  box-shadow: 0 0 0 3px rgba(124, 92, 176, 0.14);
+}
+
+.invPanelFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #efe9f6;
+}
+
+.invPanelFootActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Status pills */
+.invBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  white-space: nowrap;
+  text-transform: capitalize;
+}
+
+.invBadge::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.invBadge.out {
+  background: #ffe9e4;
+  color: #b43622;
+}
+
+.invBadge.low {
+  background: #fff3cc;
+  color: #96640c;
+}
+
+.invBadge.ok {
+  background: #e1f7ec;
+  color: #166c49;
+}
+
+.invBadge.neutral {
+  background: #f0ebf7;
+  color: #543e73;
+}
+
+/* Section meta bar */
+.invSectionMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 2px;
+}
+
+.invSectionMeta h3 {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: #3f2f58;
+}
+
+.invClearFilter {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 28px;
+  padding: 0 10px;
+  border: 1px solid #ddd2ec;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #563e78;
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.invClearFilter:hover {
+  background: #f5effb;
+}
+
+/* Stock Cards Grid */
+.invCardGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(248px, 1fr));
+  gap: 12px;
+}
+
+.invCard {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid #e7dff1;
+  border-radius: 20px;
+  background: #ffffff;
+  box-shadow: 0 2px 10px rgba(42, 26, 68, 0.04);
+  transition: transform 0.14s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+  min-width: 0;
+}
+
+.invCard:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(42, 26, 68, 0.08);
+  border-color: #d6c8ea;
+}
+
+.invCard.out {
+  border-top: 3px solid #dc5a44;
+}
+
+.invCard.low {
+  border-top: 3px solid #dfa026;
+}
+
+.invCard.ok {
+  border-top: 3px solid #269f6c;
+}
+
+.invCardHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.invCardTitle {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.invCardTitle strong {
+  font-size: 0.98rem;
+  font-weight: 750;
+  color: #241838;
+  overflow-wrap: anywhere;
+  line-height: 1.3;
+}
+
+.invCardTitle small {
+  font-size: 0.78rem;
+  color: #7d6f8d;
+}
+
+.invCardStat {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.invCardQty {
+  font-size: 1.7rem;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  color: #211534;
+  font-variant-numeric: tabular-nums;
+}
+
+.invCardQty span {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #7a6b8c;
+  margin-left: 3px;
+}
+
+.invCardAlertText {
+  font-size: 0.76rem;
+  color: #7c6d8e;
+  white-space: nowrap;
+}
+
+/* Progress bar */
+.invMeter {
+  height: 7px;
+  width: 100%;
+  border-radius: 999px;
+  background: #f0ebf7;
+  overflow: hidden;
+}
+
+.invMeterFill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+.invMeterFill.out {
+  background: #dc5a44;
+}
+
+.invMeterFill.low {
+  background: #dfa026;
+}
+
+.invMeterFill.ok {
+  background: #269f6c;
+}
+
+/* Card quick actions */
+.invCardActions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  padding-top: 10px;
+  border-top: 1px solid #f1ebf8;
+}
+
+.invCardAction {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 0 8px;
+  border: 1px solid #e6ddf2;
+  border-radius: 10px;
+  background: #faf7fe;
+  color: #4b346e;
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+  white-space: nowrap;
+}
+
+.invCardAction:hover {
+  background: #efe7fa;
+  border-color: #d0bfe8;
+  color: #362057;
+}
+
+.invCardAction.waste:hover {
+  background: #fff0ec;
+  border-color: #f3c4b9;
+  color: #a1311f;
+}
+
+/* Clean light table wrapper (Stock table, History, Purchase Orders) */
+.invTableCard {
+  border: 1px solid #e7dff1;
+  border-radius: 20px;
+  background: #ffffff;
+  overflow: hidden;
+  box-shadow: 0 2px 10px rgba(42, 26, 68, 0.04);
+}
+
+.invTableScroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.invTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.87rem;
+  color: #2c2040;
+}
+
+.invTable thead th {
+  text-align: left;
+  padding: 12px 14px;
+  background: #f8f5fc;
+  border-bottom: 1px solid #e9e1f2;
+  color: #6a5780;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.invTable tbody td {
+  padding: 12px 14px;
+  border-bottom: 1px solid #f2ecf8;
+  vertical-align: middle;
+}
+
+.invTable tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.invTable tbody tr:hover td {
+  background: #fcfaff;
+}
+
+.invTableMeterCell {
+  min-width: 110px;
+}
+
+.invRowActions {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 6px;
+}
+
+.invDeltaPill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.invDeltaPill.pos {
+  background: #e2f7ec;
+  color: #156c48;
+}
+
+.invDeltaPill.neg {
+  background: #ffe9e4;
+  color: #b43622;
+}
+
+/* History filter chips */
+.invFilterChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 12px 14px;
+  border-bottom: 1px solid #efe9f6;
+}
+
+.invChip {
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid #e2d8ef;
+  border-radius: 999px;
+  background: #faf8fd;
+  color: #5b4677;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.invChip[aria-pressed="true"] {
+  background: #65449a;
+  border-color: #65449a;
+  color: #ffffff;
+}
+
+/* Empty state */
+.invEmpty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 36px 20px;
+  text-align: center;
+  border: 1px dashed #d9cdea;
+  border-radius: 20px;
+  background: #faf8fd;
+  color: #6b5b7e;
+}
+
+.invEmptyIcon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: #efe7fa;
+  color: #65449a;
+}
+
+.invEmpty h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  color: #2b1d42;
+}
+
+.invEmpty p {
+  margin: 0;
+  max-width: 460px;
+  font-size: 0.86rem;
+}
+
+/* Entry list inside Count List / Purchase Draft */
+.invListWrap {
+  display: flex;
+  flex-direction: column;
+  max-height: 52vh;
+  overflow-y: auto;
+  border: 1px solid #ebe3f3;
+  border-radius: 14px;
+}
+
+.invListRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-bottom: 1px solid #f2ecf8;
+}
+
+.invListRow:last-child {
+  border-bottom: 0;
+}
+
+.invListRowInfo {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.invListRowInfo strong {
+  font-size: 0.9rem;
+  color: #261a3b;
+}
+
+.invListRowInfo small {
+  font-size: 0.78rem;
+  color: #7b6c8d;
+}
+
+.invListRow input[type="number"] {
+  width: 96px;
+  min-height: 38px;
+  padding: 0 10px;
+  border: 1px solid #dcd1eb;
+  border-radius: 10px;
+  background: #faf8fd;
+  color: #261a3b;
+  font: inherit;
+  font-size: 0.9rem;
+}
+
+.invListRow:has(.invLinePrice) {
+  flex-wrap: wrap;
+}
+
+.invCheckRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.invCheckRow input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: #65449a;
+}
+
+.invQtyWrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.82rem;
+  color: #6e5e81;
+}
+
+.invCostBox {
+  border-top: 1px solid #ece4f5;
+  padding-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.invCostBox h4 {
+  margin: 0;
+  font-size: 0.94rem;
+  color: #362452;
+}
+
+.invCostSummary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.invCostStat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #f5effb;
+  color: #4b346e;
+  font-size: 0.78rem;
+}
+
+.invCostStat strong {
+  font-size: 1rem;
+  color: #291940;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Recipe connection footer */
+.invRecipeFooter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: 14px;
+  background: #f7f3fc;
+  border: 1px solid #e9e0f4;
+  color: #5b4875;
+  font-size: 0.82rem;
+}
+
+.invToolAnchor {
+  height: 0;
+  margin-top: -16px;
+  scroll-margin-top: 90px;
+}
+
+.invPoLinesList {
+  margin: 6px 0 0;
+  padding-left: 16px;
+  font-size: 0.8rem;
+  color: #64527a;
+}
+
+/* Purchase orders header & responsive card list */
+.invPoPanelHead {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.invPoPanelHead .invPoNewBtn {
+  order: 2;
+}
+
+.invPoPanelHead .invPanelClose {
+  order: 3;
+}
+
+.invPoChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 0 11px;
+  border: 1px solid #ddd2ec;
+  border-radius: 10px;
+  background: #faf7fe;
+  color: #4f3673;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 650;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.invPoChip:hover {
+  background: #efe7fa;
+  border-color: #c9b5e4;
+}
+
+.invPoMobileList {
+  display: none;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.invPoCard {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid #e6ddf2;
+  border-radius: 16px;
+  background: #fcfaff;
+}
+
+.invPoCardTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.invPoCardId {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.invPoCardId strong {
+  font-size: 0.96rem;
+  color: #241838;
+}
+
+.invPoCardId small {
+  font-size: 0.78rem;
+  color: #78698a;
+}
+
+.invPoCardMeta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #f4effa;
+}
+
+.invPoCardMeta > div {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.invPoCardMeta small {
+  font-size: 0.72rem;
+  color: #766688;
+}
+
+.invPoCardMeta strong {
+  font-size: 0.88rem;
+  color: #281a3d;
+  font-variant-numeric: tabular-nums;
+}
+
+.invPoItemsToggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid #e4dbef;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #4f3673;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.invPoCardLines {
+  list-style: none;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid #ece4f5;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.invPoCardLines li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.8rem;
+  color: #493861;
+}
+
+.invPoCardLines li strong {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: #291a40;
+}
+
+.invPoCardActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 4px;
+}
+
+.invPoCardActions .invCardAction {
+  flex: 1 1 auto;
+  min-width: 82px;
+}
+
+/* Responsive */
+@media (max-width: 720px) {
+  .invRedesign {
+    gap: 10px;
+  }
+
+  .invToolAnchor {
+    margin-top: -10px;
+  }
+
+  .invHeader {
+    width: 100%;
+  }
+
+  .invHeaderActions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .invHeaderActions .invBtnPrimary,
+  .invHeaderActions .invBtnSecondary {
+    min-height: 38px;
+    padding: 0 6px;
+    font-size: 0.78rem;
+    gap: 4px;
+    border-radius: 10px;
+  }
+
+  .invPoPanelHead {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+
+  .invPoPanelHead .invPanelClose {
+    order: 2;
+  }
+
+  .invPoPanelHead .invPoNewBtn {
+    order: 3;
+    grid-column: 1 / -1;
+    width: 100%;
+    min-height: 40px;
+  }
+
+  .invPoDesktopOnly {
+    display: none;
+  }
+
+  .invPoMobileList {
+    display: flex;
+    gap: 8px;
+  }
+
+  .invPoCard {
+    gap: 8px;
+    padding: 12px;
+    border-radius: 14px;
+  }
+
+  .invPoCardMeta {
+    padding: 8px 10px;
+  }
+
+  .invKpiGrid {
+    gap: 6px;
+  }
+
+  .invKpiCard {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+    padding: 9px 10px;
+    border-radius: 14px;
+  }
+
+  .invKpiIcon {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+  }
+
+  .invKpiIcon svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .invKpiLabel {
+    font-size: 0.72rem;
+    line-height: 1.2;
+  }
+
+  .invKpiValue {
+    font-size: 1.25rem;
+  }
+
+  .invKpiHint {
+    display: none;
+  }
+
+  .invAttentionBanner {
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 14px;
+  }
+
+  .invAttentionInfo {
+    gap: 8px;
+    font-size: 0.8rem;
+  }
+
+  .invAttentionDot {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+  }
+
+  .invAttentionBtn {
+    width: 100%;
+    justify-content: center;
+    min-height: 36px;
+  }
+
+  .invToolbar {
+    padding: 6px;
+    gap: 6px;
+    border-radius: 14px;
+  }
+
+  .invSegmented {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 3px;
+  }
+
+  .invSegmented button {
+    min-height: 34px;
+    padding: 0 5px;
+    font-size: 0.76rem;
+    gap: 4px;
+  }
+
+  .invSegmentedCount {
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    font-size: 0.68rem;
+  }
+
+  .invToolbarRight {
+    width: 100%;
+    flex-basis: 100%;
+    gap: 6px;
+    justify-content: space-between;
+  }
+
+  .invSearchBox {
+    max-width: none;
+    flex: 1 1 140px;
+    min-width: 120px;
+  }
+
+  .invSearchBox input {
+    min-height: 36px;
+    padding: 0 11px;
+    font-size: 0.82rem;
+    border-radius: 10px;
+  }
+
+  .invDisplayToggle button {
+    min-height: 30px;
+    padding: 0 8px;
+    font-size: 0.74rem;
+  }
+
+  .invSectionMeta {
+    padding: 0;
+  }
+
+  .invSectionMeta h3 {
+    font-size: 0.84rem;
+  }
+
+  .invCardGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .invCard {
+    gap: 9px;
+    padding: 12px;
+    border-radius: 16px;
+  }
+
+  .invCardQty {
+    font-size: 1.45rem;
+  }
+
+  .invCardActions {
+    padding-top: 8px;
+    gap: 5px;
+  }
+
+  .invCardAction {
+    min-height: 34px;
+    font-size: 0.74rem;
+    padding: 0 6px;
+    border-radius: 9px;
+  }
+
+  .invPanel {
+    gap: 10px;
+    padding: 12px;
+    border-radius: 16px;
+  }
+
+  .invFormFields {
+    gap: 9px;
+  }
+
+  .invField input,
+  .invField select {
+    min-height: 38px;
+    border-radius: 10px;
+    font-size: 0.86rem;
+  }
+
+  .invPanelFoot {
+    padding-top: 8px;
+    gap: 8px;
+  }
+
+  .invTable thead th,
+  .invTable tbody td {
+    padding: 9px 10px;
+    font-size: 0.8rem;
+  }
+
+  .invFilterChips {
+    gap: 5px;
+    padding: 8px 10px;
+  }
+
+  .invChip {
+    min-height: 29px;
+    padding: 0 10px;
+    font-size: 0.74rem;
+  }
+
+  .invEmpty {
+    padding: 22px 14px;
+    gap: 8px;
+    border-radius: 16px;
+  }
+
+  .invRecipeFooter {
+    padding: 9px 11px;
+    font-size: 0.76rem;
+    border-radius: 12px;
+  }
+}

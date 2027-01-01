@@ -78,7 +78,7 @@ const KM: Record<string, string> = {
   "The sale stays in history.": "ការលក់នឹងនៅក្នុងប្រវត្តិ។",
 };
 
-export function CashierTablePlan({ tables, orders, rate, locale, onClear, onNewOrder, onAssign, onServe, selectingTable, onSaveLayout }: {
+export function CashierTablePlan({ tables, orders, rate, locale, onClear, onNewOrder, onAssign, onServe, onTransfer, onPay, selectingTable, onSaveLayout }: {
   tables: DiningTableRow[];
   orders: OrderCardRow[];
   rate: number;
@@ -88,6 +88,8 @@ export function CashierTablePlan({ tables, orders, rate, locale, onClear, onNewO
   onNewOrder: (table: DiningTableRow) => void;
   onAssign: (table: DiningTableRow, order: OrderCardRow) => Promise<void>;
   onServe: (order: OrderCardRow) => Promise<void>;
+  onTransfer: (order: OrderCardRow, target: DiningTableRow) => Promise<void>;
+  onPay: (order: OrderCardRow) => void;
   onSaveLayout: (changes: TableLayoutUpdate[], newTables: DiningTableRow[]) => Promise<void>;
 }) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -97,6 +99,8 @@ export function CashierTablePlan({ tables, orders, rate, locale, onClear, onNewO
   const [error, setError] = useState("");
   const [assigning, setAssigning] = useState(false);
   const [assignId, setAssignId] = useState("");
+  const [transferring, setTransferring] = useState(false);
+  const [transferId, setTransferId] = useState("");
   const [editing, setEditing] = useState(false);
   const [layout, setLayout] = useState<Record<string, TableLayoutUpdate>>({});
   const [layoutSelected, setLayoutSelected] = useState<string | null>(null);
@@ -221,10 +225,13 @@ export function CashierTablePlan({ tables, orders, rate, locale, onClear, onNewO
     });
   };
   const relatedTo = (table: DiningTableRow) => {
+    if (table.status === "free") return [];
+    if (table.occupied_since) {
+      return orders.filter(o => o.dining_table_id === table.id && o.status !== "voided" && o.sold_at >= table.occupied_since!);
+    }
     if (table.current_sale_id) return orders.filter(o => o.id === table.current_sale_id);
     const explicit = orders.filter(o => o.dining_table_id === table.id);
     if (explicit.length) return explicit.filter(o => o.order_status !== "served");
-    if (table.status === "free") return [];
     const number = tableNumber(table.name);
     const sameNumber = number === null ? [] : tables.filter(t => tableNumber(t.name) === number);
     const sameArea = sameNumber.filter(t => t.group_name.trim().toLowerCase() === table.group_name.trim().toLowerCase());
@@ -237,7 +244,7 @@ export function CashierTablePlan({ tables, orders, rate, locale, onClear, onNewO
   const selected = tables.find(table => table.id === selectedId);
   const related = selected ? relatedTo(selected) : [];
   const openBills = related.filter(o => o.order_status !== "served");
-  const bills = openBills.length ? openBills : related.slice(0, 1);
+  const bills = openBills.length ? openBills : related;
   const bill = bills.find(o => o.id === billId) ?? bills[0];
   const close = () => {
     if (working) return;
@@ -271,6 +278,23 @@ export function CashierTablePlan({ tables, orders, rate, locale, onClear, onNewO
     setWorking(true); setError("");
     try { await onAssign(selected, order); setSelectedId(null); setAssigning(false); setAssignId(""); }
     catch (e) { setError(e instanceof Error ? e.message : "Could not assign order."); }
+    finally { setWorking(false); }
+  };
+  const assignSelectedOrderToTable = async (table: DiningTableRow, order: OrderCardRow) => {
+    if (working || isBusy(table)) return;
+    setWorking(true); setError("");
+    try { await onAssign(table, order); setAssignId(""); }
+    catch (e) { setError(e instanceof Error ? e.message : "Could not assign order."); }
+    finally { setWorking(false); }
+  };
+
+  const transfer = async () => {
+    if (!bill) return;
+    const target = tables.find(table => table.id === transferId);
+    if (!target) return;
+    setWorking(true); setError("");
+    try { await onTransfer(bill, target); setTransferring(false); setTransferId(""); setSelectedId(null); setConfirm(false); setError(""); setBillId(null); }
+    catch (e) { setError(e instanceof Error ? e.message : "Could not transfer table."); }
     finally { setWorking(false); }
   };
   const serve = async () => {
@@ -321,6 +345,16 @@ export function CashierTablePlan({ tables, orders, rate, locale, onClear, onNewO
         <small>{displayTables.filter(table => table.group_name === group).length}</small>
       </button>)}
     </nav>}
+    {!editing && unassigned.length > 0 && <section className="ctUnassignedOrders">
+      <header><div><strong>{locale === "km" ? "ការបញ្ជាទិញមិនទាន់កំណត់តុ" : "Unassigned to table"}</strong>
+        <small>{locale === "km" ? "ជ្រើសការបញ្ជាទិញ រួចចុចតុទំនេរ" : "Choose an order, then tap a free table"}</small></div>
+        <b>{unassigned.length}</b></header>
+      <div className="ctUnassignedOrderList">{unassigned.map(order => <button type="button" key={order.id}
+        aria-pressed={assignId === order.id} onClick={() => setAssignId(current => current === order.id ? "" : order.id)}>
+        <span>#{order.receipt_number}</span><small>Stand {order.stand_number}</small>
+      </button>)}</div>
+      {assignId && <p>{locale === "km" ? "ចុចតុពណ៌បៃតងក្នុងក្រុមដែលចង់កំណត់។" : `Tap a green table in ${shownGroup || "a table group"} to assign this order.`}</p>}
+    </section>}
     {!editing && groups.length === 0 && <div className="ctEmptyGroup">
       <p>{locale === "km" ? "មិនទាន់មានតុ" : "No tables yet."}</p>
       <button type="button" onClick={() => { startEditing(); openAdd("table"); }}>+ {locale === "km" ? "បន្ថែមតុ" : "Add table"}</button>
@@ -358,8 +392,8 @@ export function CashierTablePlan({ tables, orders, rate, locale, onClear, onNewO
           layout_height: Math.max(32, Math.min(140, Math.round(Number(e.target.value) || 32))),
         })}/></label>}
       <div className="ctEditorField"><span className="ctFieldLabel"><WorkspaceIcon name="move" size={16}/>{locale === "km" ? "ទីតាំង" : "Position"}</span><div className="ctNudge">
-        {([["←", -2, 0], ["↑", 0, -2], ["↓", 0, 2], ["→", 2, 0]] as const).map(([label, x, y]) =>
-          <button type="button" key={label} onClick={() => nudge(x, y)} aria-label={label}>{label}</button>)}
+        {([["left", -2, 0], ["up", 0, -2], ["down", 0, 2], ["right", 2, 0]] as const).map(([direction, x, y]) =>
+          <button type="button" key={direction} onClick={() => nudge(x, y)} aria-label={`Move ${direction}`}><WorkspaceIcon name={direction} size={18}/></button>)}
       </div></div>
       </div>
     </div>}
@@ -381,7 +415,12 @@ export function CashierTablePlan({ tables, orders, rate, locale, onClear, onNewO
               aria-label={`${t("Table")} ${table.name}, ${table.seats} ${t("Seats")}, ${t(busy ? "Busy" : "Free")}`}
               onPointerDown={e => beginDrag(e, table)} onPointerMove={e => moveDrag(e, table)}
               onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }}
-              onClick={() => { if (editing) { setLayoutSelected(table.id); return; } setSelectedId(table.id); setConfirm(false); setError(""); setBillId(null); setAssigning(false); setAssignId(""); }}>
+              onClick={() => {
+                if (editing) { setLayoutSelected(table.id); return; }
+                const pickedOrder = unassigned.find(order => order.id === assignId);
+                if (pickedOrder && !busy) { void assignSelectedOrderToTable(table, pickedOrder); return; }
+                setSelectedId(table.id); setConfirm(false); setError(""); setBillId(null); setAssigning(false); setAssignId("");
+              }}>
                 <strong>{tableNumber(table.name) ?? table.name}</strong>
                 <small><WorkspaceIcon name="chair" size={11}/> {table.seats}</small>
               </button>
@@ -401,12 +440,30 @@ export function CashierTablePlan({ tables, orders, rate, locale, onClear, onNewO
           <div><small>{t(isBusy(selected) ? "Bill" : "Free")}</small><h2>{t("Table")} {selected.name}</h2></div>
           <button type="button" className="ctBillClose" aria-label={t("Close")} onClick={close} disabled={working}>×</button>
         </header>
-        {isBusy(selected) ? <>
+        {isBusy(selected) ? (() => {
+          const billPaid = bill ? Math.max(
+            Number(bill.paid_amount ?? 0),
+            (bill.sale_payments ?? []).reduce((sum, p) => sum + Number(p.amount ?? 0), 0),
+          ) : 0;
+          const billPayState: "paid" | "partial" | "unpaid" | "refunded" = !bill
+            ? "unpaid"
+            : bill.status === "refunded"
+              ? "refunded"
+              : bill.payment_status === "paid" || bill.payment_status === "comp" || (bill.total_amount > 0 && billPaid >= bill.total_amount)
+                ? "paid"
+                : bill.payment_status === "partial" || billPaid > 0
+                  ? "partial"
+                  : "unpaid";
+          const billPayText = locale === "km"
+            ? { paid: "បានបង់", partial: "បង់មួយផ្នែក", unpaid: "មិនទាន់បង់", refunded: "បានសងប្រាក់" }[billPayState]
+            : { paid: "Paid", partial: "Partially paid", unpaid: "Unpaid", refunded: "Refunded" }[billPayState];
+          const billNeedsPayment = Boolean(bill && bill.status !== "voided" && bill.status !== "refunded" && bill.order_state !== "cancelled" && billPayState !== "paid" && billPayState !== "refunded");
+          return <>
           <div className="ctBillBody">
             {bill ? <>
               <div className="ctBillMeta">
                 <strong>{t("Order")} #{bill.receipt_number}</strong>
-                <span>{t(bill.status === "completed" && bill.sale_payments?.length ? "Paid" : "Unverified")}</span>
+                <span className={billPayState}>{billPayText}</span>
               </div>
               {bills.length > 1 && <select aria-label={t("Order")} value={bill.id} onChange={e => setBillId(e.target.value)}>
                 {bills.map(b => <option key={b.id} value={b.id}>#{b.receipt_number}</option>)}
@@ -429,14 +486,46 @@ export function CashierTablePlan({ tables, orders, rate, locale, onClear, onNewO
                 <button type="button" onClick={() => setConfirm(false)} disabled={working}>{t("Cancel")}</button>
                 <button type="button" className="ctClearButton" onClick={() => void clear()} disabled={working}>{t("Confirm clear")}</button>
               </div>
-            </div> : <div className="ctBillActions">
-              {bill && <button type="button" onClick={() => window.print()}>{t("Print")}</button>}
-              {bill && bill.order_status !== "served" ?
-                <button type="button" className="ctNewButton" disabled={working} onClick={() => void serve()}>{t("Mark served")}</button> :
-                <button type="button" className="ctClearButton" onClick={() => setConfirm(true)}>{t("Clear table")}</button>}
-            </div>}
+            </div> : transferring ? <div className="ctTransferPanel">
+              <label>{locale === "km" ? "ផ្ទេរទៅតុ" : "Move order to table"}
+                <select value={transferId} onChange={event => setTransferId(event.target.value)}>
+                  <option value="">{locale === "km" ? "ជ្រើសតុទំនេរ" : "Choose a free table"}</option>
+                  {tables.filter(table => table.id !== selected.id && table.status === "free" && !table.current_sale_id)
+                    .map(table => <option key={table.id} value={table.id}>{table.name} · {table.group_name}</option>)}
+                </select>
+              </label>
+              <div className="ctBillActions"><button type="button" onClick={() => setTransferring(false)}>{t("Cancel")}</button>
+                <button type="button" className="ctNewButton" disabled={!transferId || working} onClick={() => void transfer()}>{locale === "km" ? "ផ្ទេរតុ" : "Transfer table"}</button></div>
+            </div> : (
+              <div className="ctBillActions">
+                {bill && <button type="button" onClick={() => window.print()}>{t("Print")}</button>}
+                {bill && bill.order_status !== "served" && (
+                  <button type="button" onClick={() => { setTransferring(true); setTransferId(""); }}>
+                    {locale === "km" ? "ផ្ទេរតុ" : "Move table"}
+                  </button>
+                )}
+                {billNeedsPayment && bill ? (
+                  <button
+                    type="button"
+                    className="ctNewButton ctPayButton"
+                    onClick={() => { close(); onPay(bill); }}
+                  >
+                    {locale === "km" ? "បង់ប្រាក់" : "Payment"}
+                  </button>
+                ) : bill && bill.order_status !== "served" ? (
+                  <button type="button" className="ctNewButton" disabled={working} onClick={() => void serve()}>
+                    {t("Mark served")}
+                  </button>
+                ) : (
+                  <button type="button" className="ctClearButton" onClick={() => setConfirm(true)}>
+                    {t("Clear table")}
+                  </button>
+                )}
+              </div>
+            )}
           </footer>
-        </> : <footer className="ctBillFooter">
+        </>;
+        })() : <footer className="ctBillFooter">
           {error && <p role="alert">{error}</p>}
           {assigning ? <>
             <p>{t("Choose an order")}</p>

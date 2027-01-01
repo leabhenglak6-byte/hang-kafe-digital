@@ -1,0 +1,465 @@
+:root {
+  --control-accent: #68459f;
+  --control-ink: #40315f;
+  --control-soft: #f0eaff;
+  --control-border: #ded5eb;
+  --control-radius: 14px;
+}
+button, input, select, textarea { font-family: inherit; }
+:is(.primaryBtn, .apBtnSave) {
+  background: var(--control-accent); color: #fff; border: 1px solid transparent;
+  border-radius: var(--control-radius); min-height: 44px; font-size: .95rem; font-weight: 700;
+}
+:is(.secondaryBtn, .apBtnSecondary, .apBtnSmall, .apBtnCancel, .miniBtn) {
+  border-radius: var(--control-radius); min-height: 44px; font-size: .9rem;
+}
+:is(.secondaryBtn, .apBtnSecondary, .apBtnSmall, .apBtnCancel) {
+  background: #fff; color: var(--control-ink); border: 1px solid var(--control-border);
+}
+:is(.posLayout, .cashierFlow) :is(select:not([class]), .miniBtn:not(.danger)) {
+  border-radius: var(--control-radius);
+  border-color: var(--control-border);
+  font-family: inherit;
+}
+:is(.posLayout, .cashierFlow) .miniBtn:not(.danger) {
+  background: var(--control-soft); color: var(--control-ink);
+}
+:is(button, select, input):focus-visible { outline: 2px solid #8563bf; outline-offset: 2px; }
+.posCheck { position: relative; display: grid; place-items: center; width: 28px; height: 28px;
+  border: 2px solid #b5a5ca; border-radius: 8px; background: #fff; color: #fff; cursor: pointer; }
+.posCheck::after { content: ""; position: absolute; inset: -8px; }
+.posCheck[data-state="checked"] { background: var(--control-accent); border-color: var(--control-accent); }
+.posCheck span { font-size: 16px; font-weight: 800; line-height: 1; }
+.posSelectTrigger { display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  min-height: 46px; padding: 0 13px; background: #fff; border: 1px solid var(--control-border);
+  border-radius: var(--control-radius); color: var(--control-ink); font-size: 1rem; cursor: pointer; }
+.posSelectTrigger[data-placeholder] { color: #746584; }
+.posSelectContent { z-index: 1200; min-width: var(--radix-select-trigger-width); max-height: var(--radix-select-content-available-height);
+  overflow: auto; border: 1px solid var(--control-border); border-radius: 14px; padding: 5px;
+  background: #fff; color: var(--control-ink); box-shadow: 0 10px 32px #39235126; }
+.posSelectItem { display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  min-height: 42px; padding: 8px 12px; border-radius: 9px; outline: none; cursor: pointer; }
+.posSelectItem[data-highlighted] { background: var(--control-soft); }
+.posSelectItem[data-state="checked"] { font-weight: 700; }
+:is(.fieldRow, .apScreen, .poPage, .invPaymentFields) select:not([class]) {
+  min-height: 44px; border-radius: var(--control-radius); border: 1px solid var(--control-border);
+}
+.apScreen { background: #f7f6fb; color: #302944; border: 0; padding: clamp(12px, 2.5vw, 24px);
+  font-family: "Hang Khmer", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+.apScreen .apTopbar h1 { color: #302944; font-size: clamp(1.45rem, 3vw, 2rem); }
+.apScreen .apCard { background: white; color: #302944; border: 1px solid #e9e3f1;
+  border-radius: 22px; padding: clamp(14px, 2vw, 22px); }
+.apScreen .apCardTitle { color: #302944; font-size: clamp(1.05rem, 2vw, 1.25rem); }
+.apScreen .apField label, .apScreen .apRecipeHeader { color: #493c5b; font-size: .95rem; }
+.apScreen :is(input[type="text"], input[type="number"], input[type="url"], select) {
+  min-height: 46px; border-color: var(--control-border); border-radius: var(--control-radius); color: #302944; font-size: 1rem;
+}
+.apPhotoTop { margin-bottom: 18px; }
+.apPhotoTop img { width: 112px !important; height: 112px !important; border-radius: 18px !important; }
+.apCategoryControls { display: flex; flex-wrap: wrap; align-items: stretch; gap: 9px; }
+.apCategoryControls .posSelectTrigger { flex: 1 1 150px; }
+.apSizeTile { position: relative; border: 1px solid var(--control-border); background: #fff; }
+.apSizeTile.selected { border: 2px solid #7655b5; background: #f2edff; }
+.apSizeTile.off { opacity: 1; background: #f7f5fa; }
+.apSizeTileMain { min-height: 94px; padding: 12px; padding-top: 36px; }
+.apSizeCode { color: #40315f; font-size: 1.3rem; }
+.apSizePrice { color: #624591; font-size: .9rem; }
+.apSizeCheck { position: absolute; top: 9px; right: 9px; }
+.apScreen .apSizeDetail { border-color: #e8e1ef; }
+.apScreen .apRecipeTable { min-width: 0; }
+.apScreen .apCopyWrap { color: #56436d; }
+.apRecipeRow .posSelectTrigger { min-width: 0; width: 100%; }
+@media (max-width: 600px) {
+  .apScreen { padding: 10px; }
+  .apScreen .apTopbar { gap: 8px; padding-bottom: 12px; margin-bottom: 12px; }
+  .apTopActions { width: 100%; display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; }
+  .apScreen .apCard { padding: 13px; border-radius: 17px; }
+  .apScreen .apGrid2 { grid-template-columns: 1fr; gap: 10px; }
+  .apSizeGrid { gap: 7px; }
+  .apSizeTileMain { padding: 36px 8px 9px; min-height: 90px; }
+  .apSizeCheck { top: 7px; right: 7px; }
+  .apCategoryControls > button { width: 100%; }
+  .apScreen .apRecipeColsHead { display: none; }
+  .apScreen .apRecipeRow { display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+    border: 1px solid var(--control-border); border-radius: 14px; padding: 10px; margin-bottom: 8px; }
+  .apScreen .apRecipeRow :is(select, .posSelectTrigger) { grid-column: 1 / -1; width: 100%; }
+  .apScreen .apRecipeRow input { width: 100%; min-width: 0; }
+  .apScreen .apRecipeBtns, .apScreen .apCopyWrap { width: 100%; }
+  .apScreen .apRecipeBtns button { flex: 1 1 130px; }
+  .apScreen .apBtnSmall, .apScreen .apBtnSecondary { min-height: 44px; }
+}
+
+/* Shared action and menu treatments */
+:is(.primaryBtn, .apBtnSave) {
+  background: #65449a; color: #fff; box-shadow: 0 2px 5px #49306e24;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+}
+:is(.primaryBtn, .apBtnSave):hover:not(:disabled) { background: #543480; }
+:is(.secondaryBtn, .apBtnSecondary, .apBtnSmall, .apBtnCancel):hover:not(:disabled) {
+  background: #f1eaff; border-color: #bba7d8; color: #49316f;
+}
+:is(.primaryBtn, .apBtnSave, .secondaryBtn, .apBtnSecondary, .apBtnSmall, .apBtnCancel):active:not(:disabled) {
+  transform: translateY(1px);
+}
+.posSelectTrigger { width: 100%; min-height: 48px; padding: 5px 7px 5px 14px;
+  background: #faf7ff; border: 1px solid #d6c8e8; color: #40315f; font-weight: 650;
+  text-align: left; box-shadow: 0 1px 2px #3923510a; }
+.posSelectTrigger:hover, .posSelectTrigger[data-state="open"] { border-color: #9879c6; background: #f2ebff; }
+.posSelectValue { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.posSelectChevron { display: grid; place-items: center; flex: 0 0 34px; height: 34px;
+  border-radius: 10px; background: #e8ddfa; color: #60418e; }
+.posSelectTrigger[data-state="open"] .posSelectChevron svg { transform: rotate(180deg); }
+.posSelectContent { padding: 6px; border-radius: 16px; background: #fff;
+  box-shadow: 0 12px 32px #39235130; max-height: min(360px, var(--radix-select-content-available-height)); }
+.posSelectViewport { display: grid; gap: 3px; }
+.posSelectItem { min-height: 44px; padding: 10px 12px; border-radius: 10px; font-weight: 550; }
+.posSelectItem[data-state="checked"] { background: #eee5ff; color: #4d327b; }
+.posSelectMark { display: grid; place-items: center; width: 22px; height: 22px;
+  border-radius: 50%; background: #67469e; color: white; font-size: 13px; }
+/* Native menus elsewhere retain platform keyboard and touch behavior. */
+:is(.fieldRow, .apScreen, .poPage, .invPaymentFields) select:not([class]) {
+  appearance: none; min-height: 48px; padding: 8px 36px 8px 13px;
+  color: #40315f; background-color: #faf7ff; border: 1px solid #d6c8e8;
+  border-radius: 14px; font-size: 1rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2360418e' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 12px center;
+}
+@media (max-width: 600px) {
+  .posSelectItem { min-height: 48px; font-size: 1rem; }
+  .posSelectTrigger { min-height: 48px; font-size: 1rem; }
+}
+.invToolTabs { display: flex; flex-wrap: wrap; gap: 5px; padding: 5px; border-radius: 17px; background: #eee8fa; }
+.invToolTabs button { display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  min-height: 44px; padding: 8px 13px; border: 0; border-radius: 12px; background: transparent;
+  color: #513875; font-size: .9rem; font-weight: 700; cursor: pointer; }
+.invToolTabs button[aria-pressed="true"] { background: #65449a; color: white; box-shadow: 0 2px 5px #49306e30; }
+.invToolTabs button:disabled { opacity: .5; cursor: not-allowed; }
+.invToolAnchor { scroll-margin-top: 90px; }
+.addonManager { display: grid; gap: 15px; color: #302944; }
+.addonManagerHead, .addonTileHead, .addonTileActions, .addonShow { display: flex; align-items: center; gap: 10px; }
+.addonManagerHead, .addonTileHead { justify-content: space-between; }
+.addonManagerHead { flex-wrap: wrap; }
+.addonManagerHead h2, .addonManagerHead p { margin: 0; }
+.addonManagerHead p { color: #70617f; font-size: .9rem; }
+.addonGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 14px; }
+.addonTile { display: grid; gap: 14px; padding: 18px; border: 1px solid #e3d9ef; border-radius: 20px; background: #fff; }
+.addonTileHead > div:first-child { display: grid; gap: 2px; min-width: 0; }
+.addonTileHead small, .addonShow { color: #69577e; font-size: .82rem; }
+.addonShow { padding-right: 5px; }
+.addonFields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.addonFields > :first-child { grid-column: 1 / -1; }
+.addonFields .fieldRow { min-width: 0; margin: 0; }
+.addonFields input { width: 100%; min-height: 46px; border: 1px solid #d6c8e8; border-radius: 14px; padding: 8px 12px; font-size: 1rem; }
+.addonTileActions { justify-content: space-between; flex-wrap: wrap; }
+.addonPending { color: #79551a; }
+.addonSearch { min-height: 46px; border: 1px solid #d6c8e8; border-radius: 14px; padding: 10px 14px; width: min(100%, 420px); font-size: 1rem; }
+.overviewPanelHead .overviewViewAll { display: inline-flex; align-items: center; gap: 7px; min-height: 44px;
+  padding: 5px 7px 5px 13px; border-radius: 999px; background: #f3edff; color: #50347c; }
+.overviewViewAll span { display: grid; place-items: center; width: 27px; height: 27px;
+  border-radius: 50%; background: #e4d7fa; color: #604095; }
+.overviewPanelHead .overviewViewAll:hover { background: #e8dcfc; }
+@media (max-width: 600px) {
+  .invToolTabs { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .invToolTabs button { flex-direction: column; gap: 4px; padding: 8px 3px; font-size: .76rem; }
+  .addonTile { padding: 13px; border-radius: 16px; }
+  .addonManagerHead .primaryBtn { width: 100%; }
+}
+
+/* Shared selection styling for backend tabs and filters. */
+.posLayout :is(.catalogTabs, .catalogViews, .catalogCategories, .invToolTabs, .tmSegmented, .orderViewSwitch, .poPickerTabs, .cashierOrderFilters, .apChipRow, .localeToggle) {
+  background: #eee6f9;
+  border: 0;
+  border-radius: 15px;
+  padding: 4px;
+  gap: 4px;
+}
+.posLayout :is(.catalogTabs, .catalogViews, .catalogCategories, .invToolTabs, .tmSegmented, .orderViewSwitch, .poPickerTabs, .cashierOrderFilters, .apChipRow, .localeToggle) button {
+  background: transparent !important;
+  color: #574170;
+  border: 0;
+  border-radius: 11px;
+  min-height: 42px;
+}
+.posLayout :is(.catalogTabs, .catalogViews, .catalogCategories, .invToolTabs, .tmSegmented, .orderViewSwitch, .poPickerTabs, .cashierOrderFilters, .apChipRow, .localeToggle) button[aria-pressed="true"] {
+  background: #fff !important;
+  color: #49306e !important;
+  box-shadow: 0 1px 4px #39235120;
+}
+.posLayout :is(.catalogTabs, .catalogViews, .catalogCategories, .invToolTabs, .tmSegmented, .orderViewSwitch, .poPickerTabs, .cashierOrderFilters, .apChipRow, .localeToggle) button:focus-visible {
+  outline: 2px solid #7252b4;
+  outline-offset: 2px;
+}
+.customerDirectory, .customerList { display: grid; gap: 12px; }
+.customerSearch { width: min(100%, 420px); min-height: 44px; padding: 10px 14px; border: 1px solid #ded2ec; border-radius: 14px; background: white; color: #35264b; }
+.customerToolbar { display: grid; grid-template-columns: max-content minmax(0, 1fr) auto; align-items: center; gap: 8px; min-width: 0; }
+.customerToolbar h2 { margin: 0; white-space: nowrap; font-size: clamp(.9rem, 2.5vw, 1.2rem); }
+.customerToolbar .customerSearch { width: 100%; min-width: 0; min-height: 40px; padding: 8px 10px; font-size: .84rem; }
+.customerToolbar .customerAddBtn { min-height: 40px; padding: 0 10px; border-radius: 12px; white-space: nowrap; font-size: .8rem; }
+.customerListRow { display: flex; align-items: center; gap: 12px; padding: 14px; border: 1px solid #e4d9ef; border-radius: 18px; background: white; color: #35264b; }
+.customerListRow > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.customerListRow small { display: block; color: #746584; }
+.customerPoints { background: #eee6f9; border-radius: 999px; padding: 5px 10px; font-size: .8rem; white-space: nowrap; }
+.ingredientBulkTools { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.ingredientBulkTools select, .ingredientBulkTools input { min-height: 42px; max-width: 100%; border: 1px solid #ded2ec; border-radius: 12px; padding: 8px 12px; background: white; color: #35264b; }
+.ingredientBulkTools p { flex-basis: 100%; margin: 0; color: #574170; }
+.ingredientEntry { position: relative; min-width: 0; }
+.ingredientCheck { position: absolute; top: 6px; right: 6px; z-index: 1; display: grid; place-items: center; width: 36px; height: 36px; background: #eee6f9; border-radius: 10px; }
+.ingredientCheck input { width: 20px; height: 20px; accent-color: #68459f; }
+.ingredientEntry:has(.ingredientCheck) .catalogItem { padding-right: 46px; }
+.reportFilters { display: flex; align-items: end; flex-wrap: wrap; gap: 10px; padding: 14px; border: 1px solid #e4d9ef; border-radius: 18px; background: #faf7ff; }
+.reportFilters .fieldRow { flex: 1 1 150px; min-width: 0; margin: 0; }
+.reportFilters input, .reportFilters select { width: 100%; min-height: 42px; border: 1px solid #ded2ec; border-radius: 12px; background: white; padding: 8px 10px; color: #35264b; }
+.purchasePaymentHistory { display: flex; justify-content: space-between; gap: 10px; padding: 9px 0; border-bottom: 1px solid #e4d9ef; }
+.invMetricGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.invMetricGrid .overviewMetric[aria-pressed="true"] { outline: 2px solid #7252b4; outline-offset: 2px; }
+.poCheckout .poActions { gap: 10px; padding-top: 4px; }
+.poCheckout .poDraftBtn, .poCheckout .poPayBtn {
+  font: inherit; font-weight: 650; cursor: pointer; min-height: 46px; border-radius: 14px;
+}
+.poCheckout .poDraftBtn { background: #fff; color: #574170; border: 1px solid #cdbde1; }
+.poCheckout .poPayBtn { background: #e4d7fa; color: #49306e; border: 1px solid #d3c1ee; }
+.poCheckout .poDraftBtn:hover, .poCheckout .poPayBtn:hover { background: #daceef; }
+.poCheckout .poActions .primaryBtn { min-height: 46px; }
+.poStatus { display: inline-flex; align-items: center; width: fit-content; max-width: 100%; padding: 4px 9px; border-radius: 999px; background: #eee8f7; color: #584473; font-size: .75rem; font-weight: 700; text-transform: capitalize; }
+.poStatus.ordered, .poStatus.received, .poStatus.paid { background: #e0f3e8; color: #276448; }
+.poStatus.cancelled, .poStatus.unpaid { background: #f7e6e2; color: #884b40; }
+.poStatus.partial { background: #fff1ca; color: #765719; }
+.poEditorClose { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 40px; padding: 0 12px; border: 1px solid #e1d5ef; border-radius: 13px; background: #fff; color: #574170; font: inherit; font-size: .85rem; font-weight: 650; cursor: pointer; }
+.poEditorClose > span:first-child { display: grid; place-items: center; width: 23px; height: 23px; border-radius: 8px; background: #eee7f8; color: #51357b; font-size: 1.15rem; line-height: 1; }
+.poLineTotal { display: grid; gap: 3px; }
+.poLineTotal small { color: #79658e; font-size: .72rem; font-weight: 550; }
+.poSummary b { text-align: right; }
+.poFieldLabel { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.poFieldLabel small, .poAutoUnitPrice small { color: #79658e; font-size: .75rem; font-weight: 550; }
+.poFieldLabel small { display: inline-grid; place-items: center; min-width: 26px; min-height: 22px; padding: 0 7px; border-radius: 7px; background: #f0eaff; }
+.poAutoUnitPrice { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; min-height: 48px; padding: 9px 12px; border: 1px solid #e5dcef; border-radius: 12px; background: white; }
+.poAutoUnitPrice strong { color: #49316f; overflow-wrap: anywhere; }
+.poItemRowActions { grid-column: 1 / -1; display: flex; justify-content: flex-end; }
+.poLineSummary { display: grid; gap: 8px; padding: 13px; border: 1px solid #e4d9ef; border-radius: 16px; background: white; }
+.poLineSummaryHead { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.poLineSummaryHead > div { display: grid; gap: 4px; min-width: 0; }
+.poLineSummaryHead small, .poLineSummaryDual { color: #79658e; font-size: .78rem; }
+.poLineSummaryTotal { white-space: nowrap; color: #39254f; }
+.poLineSummaryActions { display: flex; justify-content: flex-end; gap: 7px; padding-top: 8px; border-top: 1px dashed #e5dcef; }
+.purchasePaymentDialog { grid-template-rows: auto minmax(0, 1fr) auto; }
+.purchasePaymentContent { min-height: 0; overflow-y: auto; display: grid; align-content: start; gap: 12px; overscroll-behavior: contain; }
+.purchasePaymentDialog > .poActions { justify-content: flex-end; padding-top: 10px; border-top: 1px solid #eee7f3; }
+.purchasePaymentDialog > .poActions button { min-height: 44px; }
+.poOrderList { min-width: 0; }
+.poOrderCards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); align-items: start; gap: 12px; }
+.poOrderCard { min-width: 0; overflow: hidden; border: 1px solid #e3dced; border-radius: 19px; background: #fff; }
+.poOrderBanner { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 60px; padding: 12px 15px 17px; border-radius: 19px 19px 15px 15px; background: #8eeacb; color: #174a3c; }
+.poOrderCard.draft .poOrderBanner { background: #fff0ab; color: #655019; }
+.poOrderCard.received .poOrderBanner { background: #e6def9; color: #51377d; }
+.poOrderCard.cancelled .poOrderBanner { background: #ffdcd3; color: #813d31; }
+.poOrderBanner > div { display: grid; gap: 2px; min-width: 0; }
+.poOrderBanner > div small { font-size: .7rem; opacity: .8; }
+.poOrderBanner > div strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.poOrderBanner .poStatus { flex: 0 0 auto; background: #ffffffb8; color: inherit; }
+.poOrderBody { position: relative; display: grid; gap: 9px; margin-top: -9px; padding: 12px 15px 14px; border-radius: 16px 16px 19px 19px; background: white; }
+.poOrderSupplier, .poOrderTotal { display: grid; gap: 3px; min-width: 0; }
+.poOrderSupplier small, .poOrderTotal small { color: #79658e; font-size: .72rem; font-weight: 650; text-transform: uppercase; letter-spacing: .04em; }
+.poOrderSupplier strong { overflow-wrap: anywhere; }
+.poOrderTotal strong { color: #25163f; font-size: 1.15rem; overflow-wrap: anywhere; }
+.poOrderMeta { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 8px 0; border-top: 1px dashed #e7e0ed; border-bottom: 1px dashed #e7e0ed; font-size: .78rem; }
+.poOrderMeta > span { display: flex; align-items: center; gap: 6px; }
+.poOrderMeta > small { color: #79658e; }
+.poItemsToggle { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 38px; padding: 4px 0; border: 0; background: transparent; color: #51377d; font: inherit; font-weight: 700; text-align: left; cursor: pointer; }
+.poOrderLines { display: grid; gap: 8px; margin: 0; padding: 10px 0 10px 18px; border-top: 1px dashed #e7e0ed; }
+.poOrderLines li { display: flex; justify-content: space-between; gap: 10px; min-width: 0; font-size: .82rem; }
+.poOrderLines li > span { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.poOrderLines li small { color: #79658e; font-size: .7rem; }
+.poOrderLines li > strong { flex: 0 0 auto; max-width: 48%; color: #49316f; text-align: right; font-size: .72rem; overflow-wrap: anywhere; }
+.poOrderActions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; padding-top: 10px; border-top: 1px dashed #e7e0ed; }
+.poOrderActions button { flex: 1 1 auto; min-height: 38px; padding: 5px 9px; border: 0; border-radius: 999px; background: #18142e; color: white; font: inherit; font-size: .76rem; font-weight: 650; cursor: pointer; }
+.poOrderActions button:disabled { opacity: .55; cursor: wait; }
+@media (max-width: 720px) {
+  .poPage { gap: 12px; }
+  .poPage > .orderViewToolbar { align-items: stretch; flex-direction: column; gap: 10px; }
+  .poPage > .orderViewToolbar .primaryBtn { width: 100%; min-height: 46px; }
+  .poPage > .card { padding: 10px; border-radius: 16px; }
+  .poPage > .card .tableWrap { overflow: visible; }
+  .poPage > .card .tableWrap table { display: block; width: 100%; }
+  .poPage > .card .tableWrap thead { display: none; }
+  .poPage > .card .tableWrap tbody { display: grid; gap: 10px; }
+  .poPage > .card .tableWrap tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 12px;
+    padding: 8px 12px;
+    border: 1px solid #e5dcef;
+    border-radius: 16px;
+    background: #fff;
+  }
+  .poPage > .card .tableWrap td {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+    padding: 9px 0;
+    border: 0;
+    overflow-wrap: anywhere;
+  }
+  .poPage > .card .tableWrap td::before {
+    content: attr(data-label);
+    color: #79658e;
+    font-size: .69rem;
+    font-weight: 750;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+  }
+  .poPage > .card .tableWrap td:first-child,
+  .poPage > .card .tableWrap td:last-child { grid-column: 1 / -1; }
+  .poPage > .card .tableWrap td:last-child { border-top: 1px dashed #e5dcef; }
+  .poPage > .card .tableWrap td:last-child .poActions { width: 100%; }
+  .poPage > .card .tableWrap td:last-child .poActions button { flex: 1 1 auto; min-height: 40px; }
+}
+@media (max-width: 560px) {
+  .poDetails { grid-template-columns: minmax(0, 1fr); }
+  .poItemRow { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 12px; }
+  .poItemChoice { grid-column: 1 / -1; }
+  .poItemRow .poLineTotal { grid-column: 1 / -1; text-align: right; padding-top: 4px; }
+  .poItemRow .fieldRow { gap: 5px; font-size: .78rem; }
+  .poItemRow .fieldRow input { min-height: 44px; padding-inline: 11px; }
+  .poItemRow .poChoose { min-height: 54px; padding: 8px 10px; }
+  .poItemRow .poRemove { width: 38px; height: 38px; flex-basis: 38px; }
+  .poAutoUnitPrice { min-height: 44px; padding: 8px 10px; }
+  .poAutoUnitPrice small { font-size: .72rem; }
+  .poAutoUnitPrice strong { font-size: .88rem; }
+  .poItemRowActions .miniBtn { min-height: 40px; min-width: 88px; }
+  .poCheckout .poActions { gap: 7px; }
+  .poCheckout .poActions button { min-width: 0; min-height: 48px; padding: 7px; font-size: .82rem; }
+  .purchasePaymentDialog { width: 100%; max-height: calc(100dvh - 20px); padding: 14px; border-radius: 18px; }
+  .purchasePaymentDialog > .poActions { display: flex; justify-content: stretch; }
+  .purchasePaymentDialog > .poActions button { flex: 1; }
+  .poEditorClose { min-height: 38px; }
+  .poEditorClose { padding: 0 9px; font-size: .78rem; }
+  .poLineTotal small { font-size: .68rem; }
+}
+@media (max-width: 540px) {
+  .reportFilters .fieldRow { flex-basis: 100%; }
+  .invMetricGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .poCheckout .poActions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .poCheckout .poActions .primaryBtn { grid-column: 1 / -1; }
+}
+
+/* Compact shared KPI cards on phones. */
+.posLayout :is(.overviewMetrics, .tmSummaryRow) .overviewMetric[aria-pressed="true"] {
+  outline: 2px solid #7252b4;
+  outline-offset: 1px;
+}
+@media (max-width: 600px) {
+  .posLayout :is(.overviewMetrics, .tmSummaryRow, .invMetricGrid) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    align-items: stretch;
+  }
+  .posLayout .overviewMetric {
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr);
+    grid-template-rows: 32px auto auto;
+    align-content: start;
+    align-items: start;
+    gap: 4px 6px;
+    min-width: 0;
+    min-height: 0;
+    padding: 11px;
+    border-radius: 17px;
+  }
+  .posLayout .overviewMetric .overviewIcon {
+    grid-column: 1;
+    grid-row: 1;
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+  }
+  .posLayout .overviewMetric .overviewIcon svg { width: 19px; height: 19px; }
+  .posLayout .overviewMetric .overviewMetricLabel {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    font-size: .78rem;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+  .posLayout .overviewMetric strong {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    font-size: clamp(1.12rem, 4.5vw, 1.5rem);
+    line-height: 1.25;
+    letter-spacing: -.025em;
+  }
+  .posLayout .overviewMetric .overviewArrow { top: 11px; right: 10px; }
+  .posLayout .invMetricGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .posLayout .invMetricGrid .overviewMetric {
+    grid-template-columns: 24px minmax(0, 1fr) auto;
+    grid-template-rows: minmax(28px, auto);
+    align-items: center;
+    gap: 4px;
+    padding: 8px;
+    border-radius: 15px;
+  }
+  .posLayout .invMetricGrid .overviewMetric .overviewIcon {
+    grid-column: 1;
+    grid-row: 1;
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+  }
+  .posLayout .invMetricGrid .overviewMetric .overviewMetricLabel {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+    font-size: clamp(.61rem, 2vw, .72rem);
+    line-height: 1.1;
+  }
+  .posLayout .invMetricGrid .overviewMetric strong {
+    grid-column: 3;
+    grid-row: 1;
+    font-size: clamp(1rem, 4vw, 1.3rem);
+  }
+  .posLayout .topActions .localeToggle { gap: 2px; padding: 3px; border-radius: 13px; }
+  .posLayout .topActions .localeToggle button {
+    min-height: 34px;
+    padding: 0 9px;
+    border-radius: 10px;
+    font-size: .75rem;
+  }
+  .posLayout .invTopActions .localeToggle { gap: 2px; padding: 3px; border-radius: 12px; }
+  .posLayout .invTopActions .localeToggle button {
+    min-height: 34px;
+    padding: 0 10px;
+    border-radius: 9px;
+    font-size: .78rem;
+  }
+  .posLayout .invStockCardBanner { align-items: center; gap: 8px; }
+  .posLayout .invStockCardBanner strong { min-width: 0; font-size: .92rem; line-height: 1.25; }
+  .posLayout .invStockCard .statusPill {
+    flex: 0 0 auto;
+    min-width: 0;
+    min-height: 26px;
+    padding: 3px 9px;
+    border: 1px solid transparent;
+    font-size: .67rem;
+    letter-spacing: .02em;
+  }
+  .posLayout .invStockCard .statusPill.ok { background: #e1f5e9; color: #246749; border-color: #c8ebd7; }
+  .posLayout .invStockCard .statusPill.low { background: #fff2cf; color: #775516; border-color: #f4e2ad; }
+  .posLayout .invStockCard .statusPill.out { background: #ffe6df; color: #9a4935; border-color: #f5cec2; }
+  .posLayout .invStockActions { gap: 5px; }
+  .posLayout .invStockActions button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-width: 0;
+    min-height: 38px;
+    padding: 4px;
+    white-space: nowrap;
+    font-size: .72rem;
+  }
+  .posLayout .invStockActions button svg { flex: 0 0 auto; width: 14px; height: 14px; }
+}

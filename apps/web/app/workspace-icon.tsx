@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 
-type IconName = "home" | "sell" | "orders" | "stock" | "more" | "revenue" | "waiting" | "receipt" | "arrow" |
+type IconName = "home" | "sell" | "orders" | "stock" | "more" | "revenue" | "waiting" | "receipt" | "arrow" | "right" | "left" | "up" | "down" | "chevronRight" |
   "table" | "profile" | "chevron" | "coffee" | "grid" | "food" | "tea" | "shift" | "lock" | "layout" |
-  "area" | "chair" | "shape" | "width" | "height" | "move";
+  "area" | "chair" | "shape" | "width" | "height" | "move" | "tag" | "edit" | "trash" | "backspace";
 
 export function WorkspaceIcon({ name, size = 24 }: { name: IconName; size?: number }) {
   const paths: Record<IconName, ReactNode> = {
@@ -15,9 +15,14 @@ export function WorkspaceIcon({ name, size = 24 }: { name: IconName; size?: numb
     waiting: <><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></>,
     receipt: <><path d="M6.5 3.5h11v17l-2.7-2-2.8 2-2.8-2-2.7 2v-17Z"/><path d="M9.5 8h5M9.5 11.5h5"/></>,
     arrow: <><path d="M7 17 17 7M8 7h9v9"/></>,
+    right: <path d="M4 12h15m-6-6 6 6-6 6"/>,
+    left: <path d="M20 12H5m6-6-6 6 6 6"/>,
+    up: <path d="M12 20V5m-6 6 6-6 6 6"/>,
+    down: <path d="M12 4v15m-6-6 6 6 6-6"/>,
     table: <><rect x="4" y="8" width="16" height="6" rx="2"/><path d="M7 14v6m10-6v6M8 4v4m8-4v4"/></>,
     profile: <><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></>,
     chevron: <path d="m6 9 6 6 6-6"/>,
+    chevronRight: <path d="m9 6 6 6-6 6"/>,
     coffee: <><path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9Zm13 1h2a2.5 2.5 0 0 1 0 5h-2M3 21h16M8 3v3m4-3v3"/></>,
     grid: <><rect x="4" y="4" width="6" height="6" rx="2"/><rect x="14" y="4" width="6" height="6" rx="2"/><rect x="4" y="14" width="6" height="6" rx="2"/><rect x="14" y="14" width="6" height="6" rx="2"/></>,
     layout: <><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 10h18M10 10v11m3-5 3-3 2 2-3 3-2 .5Z"/></>,
@@ -27,6 +32,10 @@ export function WorkspaceIcon({ name, size = 24 }: { name: IconName; size?: numb
     width: <><path d="M3 6v12m18-12v12M4 12h16m-4-4 4 4-4 4M8 8l-4 4 4 4"/></>,
     height: <><path d="M6 3h12M6 21h12M12 4v16m-4-4 4 4 4-4M8 8l4-4 4 4"/></>,
     move: <><path d="M12 3v18M3 12h18m-12-6 3-3 3 3m-6 12 3 3 3-3M6 9l-3 3 3 3m12-6 3 3-3 3"/></>,
+    tag: <><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3.4 13.4a2 2 0 0 1-.6-1.4V5a2 2 0 0 1 2-2h7a2 2 0 0 1 1.4.6l7.4 7a2 2 0 0 1 0 2.8Z"/><circle cx="8" cy="8" r="1.2"/></>,
+    edit: <><path d="m14.5 5.5 4 4M4 20l4.2-.8L19.3 8a2.1 2.1 0 0 0-3-3L5.2 16.1 4 20Z"/></>,
+    trash: <><path d="M4 7h16M9 7V4h6v3m3 0-.8 13H6.8L6 7m4 4v5m4-5v5"/></>,
+    backspace: <><path d="M9 5H20a1.5 1.5 0 0 1 1.5 1.5v11A1.5 1.5 0 0 1 20 19H9L2.5 12 9 5Z"/><path d="m12 9 5 6m0-6-5 6"/></>,
     food: <><path d="M4 3v6a3 3 0 0 0 6 0V3M7 3v18m12-18c-4 3-5 7-5 11h5m0-11v18"/></>,
     tea: <><path d="M5 8h14l-2 12H7L5 8ZM4 5h16M10 2h4m-2 6v6"/></>,
     shift: <><rect x="4" y="6" width="16" height="15" rx="3"/><path d="M8 3v5m8-5v5M4 11h16m-10 5 2 2 4-4"/></>,

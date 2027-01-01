@@ -32,7 +32,7 @@ const KM: Record<string, string> = {
   "Cash refunds (voided or refunded sales)": "ប្រាក់សងវិញពីការលក់ដែលបានលុប ឬសងវិញ",
   "Expected cash (opening + cash sales − cash refunds)": "សាច់ប្រាក់រំពឹងទុក (ដើម + ការលក់ជាសាច់ប្រាក់ − ប្រាក់សងវិញ)",
   "Shift in progress": "វេនកំពុងដំណើរការ", "No active shift": "មិនមានវេនសកម្ម",
-  "View orders →": "មើលការបញ្ជាទិញ →", "Checkout needs review": "ត្រូវពិនិត្យការទូទាត់", "Check checkout": "ពិនិត្យការទូទាត់",
+  "Checkout needs review": "ត្រូវពិនិត្យការទូទាត់", "Check checkout": "ពិនិត្យការទូទាត់",
   "Pay": "បង់ប្រាក់", "Cash": "សាច់ប្រាក់", "Exact": "ប្រាក់គ្រប់ចំនួន",
   "Remove": "លុបចេញ", "Reason": "មូលហេតុ", "Change payment type": "ប្តូរប្រភេទទូទាត់", "Cancel paid order (Owner PIN)": "លុបការបញ្ជាទិញ (PIN ម្ចាស់)",
   "Add new staff member": "បន្ថែមបុគ្គលិកថ្មី", "Staff Permissions": "សិទ្ធិបុគ្គលិក", "Save PIN": "រក្សា PIN",

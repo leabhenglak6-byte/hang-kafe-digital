@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { getSupabaseBrowserClient } from "../lib/supabase";
+import { PosCheck } from "./pos-controls";
 
 const METHODS = [
   { code: "cash", label: "Cash" },
@@ -93,28 +94,31 @@ export function PaymentTypesSettingsCard({ businessId, onNotice, onError }: {
   };
 
   return (
-    <div className="card">
-      <h2>Payment Methods</h2>
+    <section className="card paymentMethodsCard">
+      <div className="paymentMethodsHeading"><div><h2>Payment Methods</h2><p>Choose which options appear at checkout.</p></div>
+        <span>{methods.filter(method => method.is_enabled).length} enabled</span></div>
       {!loaded ? <p>Payment methods are unavailable or loading.</p> : (
         <>
           {methods.map((method) => (
-            <div className="fieldRow" key={method.code}>
-              <label>
-                <input type="checkbox" checked={method.is_enabled} disabled={saving}
+            <div className={`paymentMethodTile ${method.is_enabled ? "enabled" : ""}`} key={method.code}>
+              <div className="paymentMethodTileTop">
+                <PosCheck checked={method.is_enabled} label={`Enable ${method.label}`} onChange={enabled => setMethods(current => current.map(item =>
+                  item.code === method.code ? { ...item, is_enabled: enabled } : item))}/>
+                <div className="paymentMethodIdentity"><strong>{METHODS.find((item) => item.code === method.code)?.label}</strong><small>{method.code.replaceAll("_", " ")}</small></div>
+                <span className={`paymentMethodState ${method.is_enabled ? "on" : "off"}`}>{method.is_enabled ? "Enabled" : "Off"}</span>
+              </div>
+              <label className="paymentMethodLabel">Checkout label
+                <input aria-label={`${method.code} checkout label`} value={method.label} maxLength={60} disabled={saving}
                   onChange={(event) => setMethods((current) => current.map((item) =>
-                    item.code === method.code ? { ...item, is_enabled: event.target.checked } : item))} />
-                {METHODS.find((item) => item.code === method.code)?.label}
+                    item.code === method.code ? { ...item, label: event.target.value } : item))} />
               </label>
-              <input aria-label={`${method.code} label`} value={method.label} maxLength={60} disabled={saving}
-                onChange={(event) => setMethods((current) => current.map((item) =>
-                  item.code === method.code ? { ...item, label: event.target.value } : item))} />
             </div>
           ))}
-          <button type="button" className="primaryBtn" disabled={saving} onClick={() => void save()}>
+          <button type="button" className="primaryBtn paymentMethodsSave" disabled={saving} onClick={() => void save()}>
             {saving ? "Saving..." : "Save Payment Methods"}
           </button>
         </>
       )}
-    </div>
+    </section>
   );
 }

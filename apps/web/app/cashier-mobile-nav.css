@@ -1,0 +1,286 @@
+/* ==========================================================================
+   Cashier POS Mobile Bottom Navigation — native-app phone experience
+   ========================================================================== */
+
+@media (max-width: 720px) {
+  /* Reserve space at bottom for the fixed bottom nav */
+  .cpScreen.cashierFlow {
+    padding-bottom: calc(84px + env(safe-area-inset-bottom)) !important;
+  }
+
+  /* Lift mobile cart checkout bar above the bottom navigation */
+  .cpScreen.cashierFlow .cpMobileBar {
+    bottom: calc(72px + env(safe-area-inset-bottom)) !important;
+    z-index: 60 !important;
+  }
+
+  /* Clean single-row top header: profile on left, language switch on right */
+  .cpScreen.cashierFlow .cpTopbar.cashierTopbar {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+    min-height: 52px;
+    padding: 7px 10px !important;
+    margin-bottom: 10px !important;
+    border-radius: 16px !important;
+    background: #ffffff;
+    border: 1px solid #e7dff1;
+    box-shadow: 0 2px 10px rgba(42, 26, 68, 0.04);
+  }
+
+  .cpScreen.cashierFlow .cashierTopbar .cashierProfile {
+    order: 1 !important;
+    align-self: center !important;
+    justify-self: start !important;
+    margin: 0 !important;
+    min-width: 0;
+  }
+
+  .cpScreen.cashierFlow .cashierTopbar .cashierProfileMenu {
+    left: 0 !important;
+    right: auto !important;
+  }
+
+  .cpScreen.cashierFlow .cashierTopbar .cashierProfileButton {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 36px;
+    padding: 3px 10px 3px 4px;
+    border-radius: 999px;
+    background: #f5effd;
+    border: 1px solid #e4d9f2;
+    color: #2c1e43;
+    max-width: 190px;
+  }
+
+  .cpScreen.cashierFlow .cashierTopbar .cashierProfileButton strong {
+    font-size: 0.86rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .cpScreen.cashierFlow .cashierTopbar .cashierProfileButton .cashierIconBubble {
+    width: 28px;
+    height: 28px;
+    flex: 0 0 28px;
+    border-radius: 999px;
+    background: #65449a;
+    color: #ffffff;
+  }
+
+  .cpScreen.cashierFlow .cashierTopbar .cashierLanguageSwitch {
+    order: 2 !important;
+    align-self: center !important;
+    justify-self: end !important;
+    flex: 0 0 auto;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 3px !important;
+    width: auto !important;
+    margin: 0 !important;
+    padding: 3px !important;
+    border-radius: 999px !important;
+    background: #f3eff8 !important;
+    border: 1px solid #e4d9f2 !important;
+  }
+
+  .cpScreen.cashierFlow .cashierTopbar .cashierLanguageSwitch button {
+    min-width: 44px !important;
+    min-height: 32px !important;
+    padding: 0 11px !important;
+    border-radius: 999px !important;
+    font-size: 0.78rem !important;
+    font-weight: 700 !important;
+    line-height: 1.2 !important;
+    white-space: nowrap !important;
+  }
+
+  .cpScreen.cashierFlow .cashierTopbar .cashierLanguageSwitch button[aria-pressed="true"] {
+    background: #ffffff !important;
+    color: #55328a !important;
+    box-shadow: 0 1px 4px rgba(46, 29, 76, 0.14) !important;
+  }
+
+  /* Move Cashier nav to fixed app-style bottom bar */
+  .cpScreen.cashierFlow .cashierTopbar .cashierIconNav {
+    position: fixed !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    z-index: 65 !important;
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 4px !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom)) !important;
+    background: rgba(255, 255, 255, 0.96) !important;
+    backdrop-filter: blur(12px);
+    border-top: 1px solid #e5dcef !important;
+    border-radius: 0 !important;
+    box-shadow: 0 -6px 24px rgba(46, 29, 76, 0.08) !important;
+  }
+
+  .cpScreen.cashierFlow .cashierTopbar .cashierIconNav > button {
+    position: relative !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 3px !important;
+    min-width: 0 !important;
+    min-height: 54px !important;
+    padding: 5px 4px !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 14px !important;
+    background: transparent !important;
+    color: #6e6082 !important;
+    box-shadow: none !important;
+    transition: background 0.14s ease, color 0.14s ease, transform 0.1s ease;
+  }
+
+  .cpScreen.cashierFlow .cashierTopbar .cashierIconNav > button:active {
+    transform: scale(0.95);
+  }
+
+  .cpScreen.cashierFlow .cashierTopbar .cashierIconNav > button .cashierIconBubble {
+    display: grid !important;
+    place-items: center !important;
+    width: 30px !important;
+    height: 26px !important;
+    border-radius: 10px !important;
+    background: transparent !important;
+    color: inherit !important;
+  }
+
+  .cpScreen.cashierFlow .cashierTopbar .cashierIconNav > button small {
+    font-size: 0.72rem !important;
+    font-weight: 700 !important;
+    line-height: 1.15 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    max-width: 100% !important;
+    color: inherit !important;
+  }
+
+  /* Active tab state */
+  .cpScreen.cashierFlow .cashierTopbar .cashierIconNav > button[aria-current="page"] {
+    background: #efe7fa !important;
+    color: #55328a !important;
+  }
+
+  .cpScreen.cashierFlow .cashierTopbar .cashierIconNav > button[aria-current="page"] .cashierIconBubble {
+    color: #55328a !important;
+  }
+
+  /* Waiting order count badge neatly pinned to top-right of icon */
+  .cpScreen.cashierFlow .cashierTopbar .cashierIconNav > button .cashierCount {
+    position: absolute !important;
+    top: 4px !important;
+    right: calc(50% - 24px) !important;
+    min-width: 18px !important;
+    height: 18px !important;
+    padding: 0 5px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border-radius: 999px !important;
+    background: #ea580c !important;
+    color: #ffffff !important;
+    font-size: 0.66rem !important;
+    font-weight: 800 !important;
+    line-height: 1 !important;
+    box-shadow: 0 0 0 2px #ffffff !important;
+  }
+
+  /* ========================================================================
+     Sell page mobile polish — zero overflow & clean hidden tab scrollbar
+     ======================================================================== */
+  .cpScreen.cashierFlow,
+  .cpScreen.cashierFlow .cpBody,
+  .cpScreen.cashierFlow .cpCatalogPane {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    overflow-x: hidden !important;
+  }
+
+  .cpScreen.cashierFlow .cpCatalogPane {
+    padding: 10px !important;
+    border-radius: 18px !important;
+  }
+
+  .cpScreen.cashierFlow .cpCatalogPane .cpSearchInput,
+  .cpScreen.cashierFlow .cpCatalogPane input[type="search"] {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    min-height: 42px !important;
+    padding: 0 12px !important;
+    border-radius: 12px !important;
+    font-size: 15px !important;
+  }
+
+  .cpScreen.cashierFlow .cpCatTabs {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin: 8px 0 !important;
+    padding: 4px 2px 8px !important;
+    gap: 6px !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    scroll-snap-type: x proximity;
+    scrollbar-width: thin !important;
+    scrollbar-color: #d4c5ea transparent !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .cpScreen.cashierFlow .cpCatTabs > button {
+    flex: 0 0 auto !important;
+    scroll-snap-align: start;
+  }
+
+  .cpScreen.cashierFlow .cpCatTabs::-webkit-scrollbar {
+    display: block !important;
+    height: 4px !important;
+  }
+
+  .cpScreen.cashierFlow .cpCatTabs::-webkit-scrollbar-track {
+    background: transparent !important;
+  }
+
+  .cpScreen.cashierFlow .cpCatTabs::-webkit-scrollbar-thumb {
+    background: #d4c5ea !important;
+    border-radius: 999px !important;
+  }
+
+  .cpScreen.cashierFlow .cpCatTabs::-webkit-scrollbar-button {
+    display: none !important;
+  }
+
+  .cpScreen.cashierFlow .cpProdGrid,
+  .cpScreen.cashierFlow .cpCatalogSections {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  .cpScreen.cashierFlow .cpProdCard {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    border-radius: 14px !important;
+  }
+}

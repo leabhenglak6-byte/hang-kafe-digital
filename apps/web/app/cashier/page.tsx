@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import type { Session } from "@supabase/supabase-js";
 import { getSupabaseBrowserClient } from "../../lib/supabase";
+import { primaryBranchFirst } from "../../lib/primary-branch";
 import {
   CafePosScreen,
   type PosCategory,
@@ -29,6 +30,7 @@ interface BranchRow {
   id: string;
   code: string;
   name: string;
+  is_active?: boolean;
 }
 
 export default function CashierPage() {
@@ -75,20 +77,20 @@ export default function CashierPage() {
 
       const { data: branchData, error: brErr } = await supabase
         .from("branches")
-        .select("id, code, name")
+        .select("id, code, name, is_active")
         .eq("business_id", mem.business_id)
         .order("created_at");
       if (brErr) throw brErr;
-      const branchRows = (branchData ?? []) as BranchRow[];
+      const branchRows = primaryBranchFirst((branchData ?? []) as BranchRow[]);
       setBranches(branchRows);
       setActiveBranchId((prev) => prev || branchRows[0]?.id || "");
 
-      const [catRes, prodRes, sizeRes, sizeRecRes, recRes, ingRes, stockRes, addonRes] =
+      const [catRes, initialProdRes, sizeRes, sizeRecRes, recRes, ingRes, stockRes, addonRes] =
         await Promise.all([
           supabase.from("categories").select("id, name, name_km").eq("business_id", mem.business_id).order("name"),
           supabase
             .from("products")
-            .select("id, category_id, name, name_km, sku, barcode, image_url, currency, unit_amount, is_available, track_inventory")
+            .select("id, category_id, name, name_km, sku, barcode, image_url, currency, unit_amount, is_available, track_inventory, printer_id")
             .eq("business_id", mem.business_id)
             .order("name"),
           supabase.from("product_sizes").select("id, product_id, size_code, unit_amount, is_active").eq("business_id", mem.business_id),
@@ -98,6 +100,12 @@ export default function CashierPage() {
           supabase.from("ingredient_stock").select("id, branch_id, ingredient_id, quantity_on_hand, low_stock_threshold").eq("business_id", mem.business_id),
           supabase.from("add_ons").select("id, business_id, name, group_type, extra_amount, is_enabled").eq("business_id", mem.business_id).order("sort_order"),
         ]);
+
+      const prodRes = initialProdRes.error
+        ? await supabase.from("products")
+          .select("id, category_id, name, name_km, sku, barcode, image_url, currency, unit_amount, is_available, track_inventory")
+          .eq("business_id", mem.business_id).order("name")
+        : initialProdRes;
 
       setCategories((catRes.data ?? []) as PosCategory[]);
       setProducts((prodRes.data ?? []) as PosProduct[]);
@@ -180,19 +188,13 @@ export default function CashierPage() {
           <span className="cashierBrandMark"><WorkspaceIcon name="coffee" size={23}/></span>
           <div className="cashierBrandText">
             <strong>{membership.businesses?.name ?? "Hang Kafe"}</strong>
-            <label className="cashierBranchPicker">
-              <span>{activeBranch.name} ({activeBranch.code})</span><WorkspaceIcon name="chevron" size={14}/>
-              <select aria-label="Branch" value={activeBranch.id} onChange={(event) => setActiveBranchId(event.target.value)}>
-                {branches.map((branch) => <option key={branch.id} value={branch.id}>{branch.name} ({branch.code})</option>)}
-              </select>
-            </label>
           </div>
         </div>}
         adminHref="/"
         businessId={membership.business_id}
         branchId={activeBranch.id}
         branchCode={activeBranch.code}
-        branchName={activeBranch.name}
+        branchName={membership.businesses?.name ?? "Hang Kafe"}
         userId={session.user.id}
         defaultExchangeRate={membership.businesses?.exchange_rate_khr_per_usd ?? 4100}
         isAdminAccount={membership.role === "owner" || membership.role === "manager"}

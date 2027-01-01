@@ -19,6 +19,7 @@ import {
 } from "@pos/validation";
 import { getSupabaseBrowserClient, isSupabaseConfigured } from "../lib/supabase";
 import { PosWorkspace, type BranchRow, type MembershipRow } from "./pos-workspace";
+import { primaryBranchFirst } from "../lib/primary-branch";
 
 type AuthMode = "login" | "register" | "forgot";
 
@@ -31,11 +32,11 @@ const COPY = {
   confirmPassword: { en: "Confirm Password", km: "បញ្ជាក់ពាក្យសម្ងាត់" },
   fullName: { en: "Full Name", km: "ឈ្មោះពេញ" },
   signOut: { en: "Sign Out", km: "ចាកចេញ" },
-  createBusiness: { en: "Create Business & Branch", km: "បង្កើតអាជីវកម្ម និងសាខា" },
+  createBusiness: { en: "Create business", km: "បង្កើតអាជីវកម្ម" },
   dashboardTitle: { en: "Business Workspace", km: "ផ្ទាំងគ្រប់គ្រងអាជីវកម្ម" },
   welcomeSub: {
-    en: "Sign in to manage branches, products, inventory, and sales.",
-    km: "ចូលគណនីដើម្បីគ្រប់គ្រងសាខា ផលិតផល ស្តុក និងការលក់។",
+    en: "Sign in to manage products, inventory, and sales.",
+    km: "ចូលគណនីដើម្បីគ្រប់គ្រងផលិតផល ស្តុក និងការលក់។",
   },
 } as const;
 
@@ -164,7 +165,7 @@ export function AuthPortal({ initialMode = "login" }: { initialMode?: AuthMode }
           setError(branchErr.message);
           return;
         }
-        setBranches((data ?? []) as BranchRow[]);
+        setBranches(primaryBranchFirst((data ?? []) as BranchRow[]));
       });
   }, [activeMembership?.business_id]);
 
@@ -416,7 +417,7 @@ export function AuthPortal({ initialMode = "login" }: { initialMode?: AuthMode }
           <section className="card authCard">
             <h2>{COPY.createBusiness[locale]}</h2>
             <p className="subtitle" style={{ marginBottom: 18 }}>
-              Create your first multi-tenant business and main branch in Supabase PostgreSQL.
+              Set up your cafe account.
             </p>
             <form onSubmit={handleCreateBusiness}>
               <div className="fieldRow">
@@ -473,27 +474,6 @@ export function AuthPortal({ initialMode = "login" }: { initialMode?: AuthMode }
                   />
                 </div>
               </div>
-              <div className="twoCol">
-                <div className="fieldRow">
-                  <label htmlFor="branchName">First Branch Name</label>
-                  <input
-                    id="branchName"
-                    required
-                    value={branchName}
-                    onChange={(event) => setBranchName(event.target.value)}
-                  />
-                </div>
-                <div className="fieldRow">
-                  <label htmlFor="branchCode">Branch Code (2–6 chars)</label>
-                  <input
-                    id="branchCode"
-                    required
-                    maxLength={6}
-                    value={branchCode}
-                    onChange={(event) => setBranchCode(event.target.value.toUpperCase())}
-                  />
-                </div>
-              </div>
               <button type="submit" className="primaryBtn" disabled={busy}>
                 {busy ? "Creating..." : COPY.createBusiness[locale]}
               </button>
@@ -535,51 +515,7 @@ export function AuthPortal({ initialMode = "login" }: { initialMode?: AuthMode }
                 </div>
               </section>
 
-              <section className="card">
-                <h2>Branches ({branches.length})</h2>
-                {branches.length === 0 ? (
-                  <p className="subtitle">No branches yet.</p>
-                ) : (
-                  branches.map((branch) => (
-                    <div key={branch.id} className="metricRow">
-                      <span>
-                        <strong>{branch.name}</strong>{" "}
-                        <span className="badge">{branch.code}</span>
-                      </span>
-                      <span>{branch.timezone}</span>
-                    </div>
-                  ))
-                )}
-
-                {(activeMembership.role === "owner" || activeMembership.role === "manager") && (
-                  <form onSubmit={handleAddBranch} style={{ marginTop: 18 }}>
-                    <div className="twoCol">
-                      <div className="fieldRow">
-                        <label htmlFor="newBranchName">New Branch Name</label>
-                        <input
-                          id="newBranchName"
-                          value={newBranchName}
-                          placeholder="Siem Reap"
-                          onChange={(event) => setNewBranchName(event.target.value)}
-                        />
-                      </div>
-                      <div className="fieldRow">
-                        <label htmlFor="newBranchCode">Code</label>
-                        <input
-                          id="newBranchCode"
-                          maxLength={6}
-                          value={newBranchCode}
-                          placeholder="SR01"
-                          onChange={(event) => setNewBranchCode(event.target.value.toUpperCase())}
-                        />
-                      </div>
-                    </div>
-                    <button type="submit" className="secondaryBtn" disabled={busy}>
-                      Add Branch
-                    </button>
-                  </form>
-                )}
-              </section>
+              
             </div>
           </>
         )}
@@ -598,7 +534,7 @@ export function AuthPortal({ initialMode = "login" }: { initialMode?: AuthMode }
           <p className="subtitle">{COPY.welcomeSub[locale]}</p>
           <ul className="featureList">
             <li>Supabase PostgreSQL + Row Level Security</li>
-            <li>Multiple businesses &amp; branches per account</li>
+            <li>Cafe management</li>
             <li>USD &amp; KHR integer pricing with split tender</li>
             <li>English &amp; Khmer interface</li>
           </ul>

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import "./styles.css";
+import "./controls.css";
 import { CashierThemeProvider } from "./cashier-theme";
 
 export const metadata = {

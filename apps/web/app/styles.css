@@ -2091,8 +2091,8 @@ th {
 @media (max-width: 720px) {
   .posLayout { display: block; min-height: 100dvh; }
   .posLayout .posSidebar { display: none; }
-  .posLayout .posMain { padding: 18px 15px calc(95px + env(safe-area-inset-bottom)); }
-  .posLayout .posTopbar { gap: 8px; align-items: flex-start; }
+  .posLayout .posMain { padding: 12px 12px calc(86px + env(safe-area-inset-bottom)); }
+  .posLayout .posTopbar { gap: 8px; align-items: flex-start; margin-bottom: 12px; }
   .posLayout .posTopbar .subtitle { font-size: .78rem; margin: 0; }
   .posLayout .topActions { gap: 6px; }
   .posLayout .topActions .ghostLink { display: none; }
@@ -2124,7 +2124,7 @@ th {
 
 @media (max-width: 640px) {
   .apScreen {
-    padding: 14px;
+    padding: 0;
   }
   .apGrid2 {
     grid-template-columns: 1fr;
@@ -2157,9 +2157,11 @@ th {
 
 .tmSummaryRow {
   display: grid;
-  grid-template-columns: repeat(4, minmax(90px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
 }
+.tmMetric { width: 100%; }
+.tmMetric[aria-pressed="true"] { outline: 2px solid #7252b4; outline-offset: 2px; }
 
 .tmSumCard {
   border-radius: 14px;
@@ -2401,7 +2403,8 @@ th {
     grid-template-columns: 1fr;
   }
   .tmSummaryRow {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
   }
   .tmCanvas {
     min-height: 360px;
@@ -3636,6 +3639,9 @@ th {
 .ctBillBody { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 12px 18px; }
 .ctBillMeta { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
 .ctBillMeta span { background: #d7f3df; color: #195d34; padding: 4px 10px; border-radius: 999px; font-size: .8rem; font-weight: 700; }
+.ctBillMeta span.unpaid { background: #ffe9e4; color: #b43622; }
+.ctBillMeta span.partial { background: #fff3cc; color: #96640c; }
+.ctBillMeta span.refunded { background: #efe9f5; color: #5b4578; }
 .ctBillItemHead, .ctBillItem { display: grid; grid-template-columns: minmax(0, 1fr) 34px minmax(85px, auto); gap: 8px; align-items: start; }
 .ctBillItemHead { color: #736582; font-size: .78rem; font-weight: 700; }
 .ctBillItem { padding: 10px 0; border-bottom: 1px solid #eee8f4; font-size: .88rem; overflow-wrap: anywhere; }
@@ -3646,6 +3652,9 @@ th {
 .ctBillActions button { flex: 1; min-height: 44px; border: 0; border-radius: 13px; background: #eee7fa; color: #51377d; }
 .ctBillActions .ctClearButton { background: #ffdfb8; color: #82400d; }
 .ctBillActions .ctNewButton { background: #d7f3df; color: #195d34; }
+.ctTransferPanel { display: grid; gap: 8px; }
+.ctTransferPanel label { display: grid; gap: 5px; color: #604f76; font-size: .8rem; font-weight: 700; }
+.ctTransferPanel select { min-height: 42px; padding: 0 10px; border: 1px solid #ded1ef; border-radius: 11px; background: #fff; color: #342b46; font: inherit; }
 .ctClearConfirm p, .ctBillFooter [role="alert"] { margin: 5px 0 10px; font-size: .85rem; }
 @media (max-width: 720px) {
   .ctPlanCanvas { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 10px; justify-items: center; align-items: center; min-height: 0; padding: 12px 8px; }
@@ -3887,15 +3896,20 @@ th {
 .invSummaryGrid button.invSumCard { text-align: left; cursor: pointer; font: inherit; }
 .invSummaryGrid button[aria-pressed="true"] { outline: 2px solid #68459f; outline-offset: 2px; }
 .invStockSection { display: flex; flex-direction: column; gap: 10px; }
-.invStockHeading, .invStockCardTop { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.invStockHeading, .invStockCardBanner { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .invStockHeading h2 { margin: 0; font-size: 1.15rem; }
 .invStockCards { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 10px; }
-.invStockCard { min-width: 0; border: 1px solid #e3dced; border-radius: 16px; background: #fff; padding: 12px; }
-.invStockCardTop strong { overflow-wrap: anywhere; }
-.invStockQuantity { color: #49316f; font-weight: 750; font-size: 1.5rem; margin-top: 8px; }
+.invStockCard { min-width: 0; overflow: hidden; border: 1px solid #e3dced; border-radius: 19px; background: #fff; }
+.invStockCardBanner { min-height: 58px; padding: 13px 15px 18px; border-radius: 19px 19px 15px 15px; }
+.invStockCardBanner strong { overflow-wrap: anywhere; font-size: .96rem; }
+.invStockCard.out .invStockCardBanner { background: #ffdcd3; color: #813d31; }
+.invStockCard.low .invStockCardBanner { background: #fff0ab; color: #655019; }
+.invStockCard.ok .invStockCardBanner { background: #8eeacb; color: #174a3c; }
+.invStockBody { display: grid; gap: 7px; margin-top: -9px; position: relative; padding: 12px 15px 14px; border-radius: 16px 16px 19px 19px; background: #fff; }
+.invStockQuantity { color: #25163f; font-weight: 750; font-size: 1.65rem; line-height: 1.2; }
 .invStockQuantity small, .invStockAlert { color: #70647d; font-size: .78rem; font-weight: 500; }
-.invStockActions { display: flex; gap: 5px; margin-top: 10px; }
-.invStockActions button { flex: 1; min-height: 36px; padding: 4px 6px; border: 1px solid #e0d5ef; border-radius: 9px; background: #f4edfc; color: #51377d; font: inherit; font-size: .8rem; cursor: pointer; }
+.invStockActions { display: flex; gap: 6px; margin-top: 8px; padding-top: 10px; border-top: 1px dashed #e7e0ed; }
+.invStockActions button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 5px; min-height: 38px; padding: 5px 8px; border: 0; border-radius: 999px; background: #18142e; color: white; font: inherit; font-size: .76rem; cursor: pointer; }
 .invPurchaseAlert { text-align: left; padding: 10px 12px; border: 1px solid #f0d1a3; border-radius: 12px; background: #fff1df; color: #82400d; font: inherit; font-weight: 650; cursor: pointer; }
 .invEntryList { display: flex; flex-direction: column; max-height: 52vh; overflow-y: auto; margin: 10px 0; }
 .invEntryRow { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 3px; border-bottom: 1px solid #eae3f1; }
@@ -3913,7 +3927,8 @@ th {
 .invCostTotals span { display: flex; flex-direction: column; gap: 3px; padding: 9px 12px; border-radius: 10px; background: #f3edfb; color: #49316f; font-size: .82rem; }
 @media (max-width: 480px) {
   .invStockCards { grid-template-columns: minmax(0, 1fr); }
-  .invStockCard { padding: 10px 12px; }
+  .invStockCardBanner { min-height: 52px; padding: 11px 12px 15px; }
+  .invStockBody { padding: 10px 12px 12px; }
   .invTopActions { flex-wrap: wrap; }
 }
 @media (max-width: 720px) {
@@ -4005,4 +4020,556 @@ th {
   .poItemChoice { grid-column: 1 / -1; }
   .poCheckout .poActions { display: grid; grid-template-columns: 1fr 1fr; }
   .poCheckout .poActions button { padding-inline: 8px; }
+}
+@media (max-width: 359px) {
+  .cashierFlow .cpCartRow { grid-template-columns: minmax(0, 1fr) auto; column-gap: 6px; padding: 10px; }
+  .cashierFlow .cpCartRow .cpCartRowActions { gap: 8px; }
+  .cashierFlow .cpCartDirectActions { display: none; }
+  .cashierFlow .cpCartActionMore { display: grid; }
+}
+.cpCartDirectActions { display: flex; align-items: center; gap: 8px; }
+.cashierFlow .cpCartRow .cpCartRowActions { gap: 8px; position: relative; }
+.cashierFlow .cpCartRow .cpItemDiscountBtn { margin: 0; }
+.cpCartActionMore { display: none; place-items: center; width: 44px; min-width: 44px; height: 44px; padding: 0; border: 1px solid #e7e0ed; border-radius: 13px; background: #fff; color: #69577c; cursor: pointer; }
+.cpCartActionMenu { position: absolute; z-index: 8; right: 0; top: calc(100% + 5px); display: grid; gap: 3px; min-width: 156px; padding: 5px; border: 1px solid #e5e7eb; border-radius: 13px; background: #fff; box-shadow: 0 8px 22px rgb(35 25 45 / 16%); }
+.cpCartActionMenu button { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 10px; border: 0; border-radius: 9px; background: transparent; color: #4a3b5c; text-align: left; font-size: .8rem; font-weight: 650; }
+.cpCartActionMenu button:hover { background: #f6f1fa; }
+.cashierFlow .cpCartRow { border-color: #e5e7eb; border-radius: 15px; box-shadow: 0 2px 8px rgb(37 30 47 / 5%); }
+.cpCartItemName { font-size: 16px; font-weight: 750; }
+.cpCartVariant { font-size: 12px; color: #81798b; }
+.cashierFlow .cpCartRow .cpCartLinePrice { font-size: 16px; color: var(--control-accent, #6d28d9); }
+.cpCartDeleteIcon { justify-self: end; align-self: start; border-radius: 12px; }
+.cpPinScreen { min-height: calc(100dvh - 12px); padding: clamp(10px, 3vw, 28px); border: 0; border-radius: 0; background: #faf9fc; }
+.cpPinCard { max-width: 520px; padding: clamp(18px, 4vw, 28px); border-color: #e5e7eb; border-radius: 24px; box-shadow: 0 12px 36px rgb(40 29 56 / 8%); }
+.cpPinTopbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 20px; }
+.cpPinTopbar .cashierBrand { min-width: 0; }
+.cpPinTopbar .cashierBrandMark { background: #f3e8ff; color: #6d28d9; }
+.cpPinTopbar .cashierBrand strong { font-size: 1rem; }
+.cpPinTopbar .cashierLanguageSwitch { flex: 0 0 auto; }
+.cpPinSelectHeader { align-items: center; margin-bottom: 15px; }
+.cpPinSelectHeader h1 { color: #292333; font-size: 1.25rem; line-height: 1.25; }
+.cpPinSelectHeader p { margin-top: 5px; color: #777180; font-size: .84rem; }
+.cpManageStaffLink { flex: 0 0 auto; min-height: 40px; padding: 0 8px; border: 0; border-radius: 10px; background: transparent; color: #6d28d9; font: inherit; font-size: .78rem; font-weight: 700; cursor: pointer; }
+.cpManageStaffLink:hover { background: #f3e8ff; }
+.cpPinStatusBanner { display: flex; align-items: center; gap: 8px; margin: 0 0 14px; padding: 9px 11px; border: 1px solid #f2dfaa; border-radius: 12px; background: #fff8df; color: #725619; font-size: .76rem; font-weight: 650; line-height: 1.4; }
+.cpPinStatusBanner svg { flex: 0 0 auto; }
+.cpStaffGrid { width: 100%; max-width: 440px; margin: 0 auto; grid-template-columns: repeat(auto-fit, minmax(138px, 1fr)); justify-content: center; gap: 10px; }
+.cpStaffTile { min-height: 112px; border-color: #e5e7eb; border-radius: 16px; background: #fff; color: #30283b; box-shadow: 0 2px 8px rgb(37 30 47 / 4%); }
+.cpStaffTile:hover, .cpStaffTile:focus-visible { border-color: #a77bea; background: #fbf8ff; outline: 2px solid #f3e8ff; outline-offset: 1px; }
+.cpStaffTile:active { background: #f3e8ff; transform: scale(.985); }
+.cpStaffTile .cpAvatar { width: 46px; height: 46px; background: #166534; }
+.cpStaffTile strong { font-size: .94rem; }
+.cpStaffTile small { color: #7d7485; }
+.cpPinHeaderFocused { justify-items: stretch; text-align: left; align-items: center; grid-template-columns: 44px minmax(0, 1fr); gap: 8px 12px; margin: 6px 0 16px; }
+.cpPinHeaderFocused .cpPinBack { grid-column: 1 / -1; min-height: 44px; color: #6d28d9; background: #f3e8ff; }
+.cpPinAvatar { width: 44px; height: 44px; border-radius: 14px; background: #166534; color: #fff; font-size: 1.15rem; }
+.cpPinSelectedText { min-width: 0; display: grid; gap: 1px; }
+.cpPinSelectedText > strong { color: #30283b; font-size: .92rem; }
+.cpPinHeaderFocused .cpPinSelectedText h1 { margin: 0; color: #30283b; font-size: 1.15rem; }
+.cpPinHeaderFocused .cpPinSelectedText p { margin: 0; color: #777180; font-size: .78rem; }
+.cpPinDots span { width: 16px; height: 16px; border-color: #b9a8d1; }
+.cpPinDots span.filled { border-color: #6d28d9; background: #6d28d9; }
+.cpKeypad { gap: 9px; }
+.cpKeypad button { min-height: 58px; border-color: #e5e7eb; border-radius: 15px; background: #faf9fc; color: #30283b; }
+.cpKeypad button:active { background: #f3e8ff; }
+@media (max-width: 600px) {
+  .cpPinTopbar { margin-bottom: 16px; }
+  .cpPinTopbar .cashierBrandMark { flex-basis: 36px; height: 36px; }
+  .cpStaffGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cpStaffTile { min-height: 112px; padding: 14px 8px; }
+  .cpPinSelectHeader { align-items: flex-start; }
+}
+.posLiveBadge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 9px; border-radius: 999px; font-size: .72rem; font-weight: 700; color: #765b22; background: #fff1cf; white-space: nowrap; }
+.posLiveBadge::before { content: ""; width: 7px; height: 7px; background: currentColor; border-radius: 50%; }
+.posLiveBadge.live { color: #176547; background: #dff5e9; }
+.posLiveBadge.offline { color: #9b462b; background: #ffeadf; }
+.catalogBrowser { display: grid; gap: 16px; min-width: 0; color: #35264b; }
+.catalogHeading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+.catalogHeading h2, .catalogHeading p { margin: 0; }
+.catalogHeading p { margin-top: 4px; color: #746584; font-size: .9rem; }
+.catalogEyebrow { color: #79648d; font-size: .7rem; letter-spacing: .12em; font-weight: 750; }
+.catalogTabs, .catalogViews { display: inline-flex; width: fit-content; gap: 4px; padding: 4px; background: #eee6f9; border-radius: 14px; }
+.catalogTabs button, .catalogViews button, .catalogCategories button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; border: 0; border-radius: 10px; padding: 9px 13px; background: transparent; color: #574170; font-weight: 650; cursor: pointer; }
+.catalogTabs button[aria-pressed="true"], .catalogViews button[aria-pressed="true"] { background: #fff; color: #49306e; box-shadow: 0 1px 4px #39235120; }
+.catalogTabs small { font-size: .72rem; background: #e9dff9; padding: 2px 6px; border-radius: 8px; }
+.catalogTabs { max-width: 100%; flex-wrap: wrap; }
+.categoryManager { display: grid; gap: 12px; }
+@media (max-width: 540px) {
+  .catalogTabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+  .catalogTabs button { min-width: 0; padding: 9px 5px; gap: 5px; font-size: .82rem; }
+  .catalogTabs svg { flex-shrink: 0; }
+}
+.catalogTools { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.catalogTools input { flex: 1 1 180px; min-width: 0; padding: 11px 14px; min-height: 44px; border: 1px solid #ded2ec; border-radius: 14px; background: #fff; color: #35264b; }
+.catalogCategories { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 3px; }
+.catalogCategories button { flex: 0 0 auto; border: 1px solid #e2d7ed; background: #faf7ff; border-radius: 999px; }
+.catalogCategories button[aria-pressed="true"] { background: #503576; color: white; border-color: #503576; }
+.catalogItems { display: grid; gap: 12px; min-width: 0; }
+.catalogItems.cards { grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr)); }
+.catalogItem { display: flex; align-items: center; gap: 12px; width: 100%; min-width: 0; border: 1px solid #e4d9ef; border-radius: 18px; padding: 12px; background: #fff; color: #35264b; text-align: left; cursor: pointer; }
+.catalogItem:hover:not(:disabled) { border-color: #a887d0; background: #fbf8ff; }
+.catalogItem:disabled { opacity: 1; cursor: default; }
+.catalogThumb { display: grid; place-items: center; width: 64px; height: 64px; flex: 0 0 64px; border-radius: 14px; background: #eee4fa; color: #684496; overflow: hidden; }
+.catalogThumb img { width: 100%; height: 100%; object-fit: cover; }
+.catalogItemInfo { display: grid; gap: 3px; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.catalogItemInfo small { font-size: .74rem; color: #79678b; }
+.catalogItemInfo strong { font-size: 1rem; }
+.catalogItemInfo > span { color: #604487; font-weight: 650; font-size: .88rem; }
+.catalogStatus { font-size: .67rem; padding: 4px 7px; border-radius: 999px; background: #eee9f2; color: #6e607a; }
+.catalogStatus.available { background: #dcf4e8; color: #246749; }
+.catalogArrow { color: #8268a2; font-size: 1.4rem; }
+.catalogItems.cards .catalogItem { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; }
+.catalogItems.cards .catalogStatus { grid-column: 2; grid-row: 2; justify-self: start; margin-top: -8px; }
+.catalogItems.cards .catalogArrow { grid-column: 3; grid-row: 1; }
+.catalogItems.cards .catalogThumb { grid-row: 1 / 3; }
+.catalogDetail { width: min(100%, 400px); max-height: 85dvh; overflow-y: auto; border-radius: 20px; padding: 20px; background: white; color: #35264b; display: grid; gap: 12px; }
+.catalogDetail p { display: flex; justify-content: space-between; margin: 0; gap: 8px; }
+.printerRoutingCard { display: grid; gap: 16px; min-width: 0; }
+.printerRoutingHeading, .printerAssignmentHeading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.printerRoutingHeading h2, .printerAssignmentHeading h3 { margin: 0; }
+.printerRoutingHeading p { margin: 5px 0 0; }
+.printerRoutingCount { flex: 0 0 auto; padding: 6px 10px; border-radius: 999px; background: #eee7fa; color: #563b7c; font-size: .8rem; font-weight: 700; }
+.printerAddForm { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; align-items: end; gap: 10px; padding: 14px; border: 1px solid #e4d9ef; border-radius: 16px; background: #faf8fd; }
+.printerAddForm label { display: grid; gap: 5px; color: #48385f; font-size: .82rem; font-weight: 700; }
+.printerAddForm label span { color: #837891; font-weight: 500; }
+.printerAddForm input, .printerAssignment select { width: 100%; min-width: 0; min-height: 42px; padding: 0 11px; border: 1px solid #ddd2ea; border-radius: 11px; background: white; color: #35264b; font: inherit; }
+.printerDestinations { display: grid; gap: 7px; }
+.printerDestination { display: grid; grid-template-columns: 10px minmax(90px, auto) minmax(0, 1fr) auto auto; align-items: center; gap: 9px; padding: 10px; border: 1px solid #e8e0ef; border-radius: 13px; }
+.printerDestination small { overflow: hidden; color: #796b88; text-overflow: ellipsis; white-space: nowrap; }
+.printerState { width: 9px; height: 9px; border-radius: 50%; background: #24b876; }
+.printerState.paused { background: #d59634; }
+.printerAssignmentHeading { padding-top: 4px; }
+.printerAssignmentHeading span { color: #796b88; font-size: .82rem; }
+.printerAssignments { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; max-height: 390px; overflow: auto; }
+.printerAssignment { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; padding: 9px 10px; border: 1px solid #e8e0ef; border-radius: 12px; background: white; }
+.printerAssignment > span { display: grid; min-width: 0; gap: 2px; }
+.printerAssignment strong, .printerAssignment small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.printerAssignment strong { font-size: .87rem; }
+.printerAssignment small { color: #837891; font-size: .73rem; }
+.printerAssignment select { width: min(44%, 190px); min-height: 38px; font-size: .82rem; }
+.printerRoutingNote { margin: 0; padding: 11px 12px; border-radius: 12px; background: #f0eafe; color: #645579; font-size: .8rem; }
+.cpPrinterTicketActions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr)); gap: 7px; margin-top: 8px; }
+.cpPrintTicketButton { display: inline-flex; align-items: center; justify-content: center; gap: 7px; width: 100%; min-height: 42px; border: 1px solid #ded1ef; border-radius: 12px; background: #f4effc; color: #543b79; font: inherit; font-size: .86rem; font-weight: 700; cursor: pointer; }
+.cpPrintTicketButton:disabled { opacity: .55; cursor: not-allowed; }
+.cpKitchenPrint, .cpReprintPrint { display: none; }
+.cpPriceOverrideBtn, .cpBalanceButton, .cpRefundButton { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 6px 10px; border: 1px solid #ded1ef; border-radius: 11px; background: #f3edfb; color: #543b79; font: inherit; font-size: .78rem; font-weight: 700; cursor: pointer; }
+.cpPriceOverrideBtn { min-height: 34px; }
+.cpBalanceButton { background: #e9f5ed; border-color: #cfe6d5; color: #276346; }
+.cpRefundButton { background: #fff0e7; border-color: #f2d4c4; color: #8a4b31; }
+.cpBalanceDue { padding: 4px 7px; border-radius: 999px; background: #fff1df; color: #8a4b17; font-size: .72rem; font-weight: 750; }
+.cpPromotionBox { margin: 0 0 12px; padding: 10px 12px; border: 1px solid #e6dfef; border-radius: 14px; background: #faf8fd; }
+.cpPromotionBox summary { color: #513d69; font-size: .88rem; font-weight: 750; cursor: pointer; }
+.cpPromotionBox summary strong { color: #276346; }
+.cpPromotionContent { display: grid; gap: 9px; margin-top: 10px; }
+.cpDiscountMode { display: flex; padding: 3px; border-radius: 10px; background: #eee8f6; }
+.cpDiscountMode button { flex: 1; min-height: 34px; border: 0; border-radius: 8px; background: transparent; color: #685a79; font: inherit; font-size: .78rem; font-weight: 700; }
+.cpDiscountMode button[aria-pressed="true"] { background: #fff; color: #51377d; box-shadow: 0 1px 4px #38264c1c; }
+.cpPromotionField { display: grid; gap: 5px; color: #71667d; font-size: .78rem; font-weight: 650; }
+.cpPromotionField input, .cpPromotionField select, .cpDiscountAuthorize input { min-width: 0; width: 100%; min-height: 40px; padding: 0 10px; border: 1px solid #ddd3e9; border-radius: 10px; background: white; color: #342b46; font: inherit; }
+.cpDiscountAuthorize { display: flex; align-items: center; gap: 6px; }
+.cpDiscountAuthorize button { flex: 0 0 auto; }
+.cpPromotionApplied { margin: 0; color: #286447; font-size: .8rem; font-weight: 700; }
+.cpSplitToggle, .cpCompBox > label { display: flex; align-items: center; gap: 8px; min-height: 38px; color: #4f3d61; font-size: .82rem; font-weight: 700; }
+.cpSplitToggle input, .cpCompBox > label input { width: 19px; height: 19px; accent-color: var(--cp-accent); }
+.cpSplitPayments { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; padding: 12px; border-radius: 14px; background: #f7f4fb; }
+.cpSplitPayments p, .cpSplitPayments > strong { grid-column: 1 / -1; margin: 0; font-size: .78rem; }
+.cpSplitPayments p { color: #786b88; }
+.cpSplitPayments label { display: grid; gap: 4px; color: #604f76; font-size: .75rem; font-weight: 700; }
+.cpSplitPayments input { min-width: 0; min-height: 38px; padding: 0 8px; border: 1px solid #ddd3e9; border-radius: 9px; background: #fff; font: inherit; }
+.cpSplitPayments .balanced { color: #276346; }
+.cpSplitPayments .unbalanced { color: #a1472c; }
+.cpCompBox { margin: 8px 0; padding: 9px 11px; border: 1px solid #eadfc7; border-radius: 12px; background: #fffaf0; }
+.cpCompFields { display: grid; grid-template-columns: 1fr 1fr auto; gap: 6px; margin-top: 7px; }
+.cpCompFields input { min-width: 0; min-height: 38px; padding: 0 9px; border: 1px solid #e4d5b8; border-radius: 9px; background: white; font: inherit; font-size: .82rem; }
+.cpHeldActions { display: flex; gap: 6px; }
+.cpCancelDraftButton { min-height: 34px; padding: 0 9px; border: 1px solid #f0d2c8; border-radius: 10px; background: #fff2ed; color: #8a4b31; font: inherit; font-size: .75rem; font-weight: 700; cursor: pointer; }
+.cpCreditBox { margin: 8px 0; padding: 9px 11px; border: 1px solid #d7e4d9; border-radius: 12px; background: #f4faf5; }
+.cpCreditBox > label { display: flex; align-items: center; gap: 8px; min-height: 38px; color: #345e44; font-size: .82rem; font-weight: 700; }
+.cpCreditBox > label input { width: 19px; height: 19px; accent-color: #27845b; }
+.cpUpsellBox { display: grid; gap: 7px; padding: 10px; border: 1px solid #e7dfef; border-radius: 13px; background: #faf8fd; }
+.cpUpsellBox > strong { color: #624f77; font-size: .78rem; }
+.cpUpsellBox > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 6px; }
+.cpUpsellBox button { display: grid; gap: 3px; min-width: 0; padding: 8px; border: 1px solid #e2d7ee; border-radius: 10px; background: white; color: #49316f; text-align: left; font: inherit; font-size: .74rem; cursor: pointer; }
+.cpUpsellBox button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
+.cpUpsellBox button small { color: #7c6c8e; font-size: .68rem; }
+.cpComboButton { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; margin-top: 7px; padding: 0 11px; border: 1px solid #d9cce9; border-radius: 11px; background: #f3edfb; color: #543b79; font: inherit; font-size: .8rem; font-weight: 700; cursor: pointer; }
+.cpComboModal { display: grid; gap: 12px; }
+.cpReprintPrint { display: none; }
+.cashierFlow .cpCartLinePrice { display: grid; gap: 2px; }
+.cpOverrideMeta { color: #907a55; font-size: .69rem; font-weight: 600; }
+@media (max-width: 620px) {
+  .printerAddForm { grid-template-columns: 1fr; }
+  .printerAddForm .primaryBtn { width: 100%; }
+  .printerAssignment { align-items: stretch; flex-direction: column; }
+  .printerAssignment select { width: 100%; }
+  .printerAssignments { grid-template-columns: 1fr; }
+  .printerDestination { grid-template-columns: 10px minmax(0, 1fr) auto auto; }
+  .printerDestination small { grid-column: 2; }
+}
+@media print {
+  body:has(.cpKitchenPrint) * { visibility: hidden !important; }
+  body:has(.cpKitchenPrint) .cpKitchenPrint,
+  body:has(.cpKitchenPrint) .cpKitchenPrint * { visibility: visible !important; }
+  body:has(.cpKitchenPrint) .cpKitchenPrint { display: block !important; position: absolute; inset: 0 auto auto 0; width: 72mm; padding: 4mm; color: #111; background: #fff; font: 12px/1.35 Arial, sans-serif; }
+  .cpKitchenPrint h1 { margin: 0; font-size: 16px; }
+  .cpKitchenPrintOrder { margin-top: 8px; font-size: 19px; font-weight: 800; }
+  .cpKitchenPrint p { margin: 3px 0; }
+  .cpKitchenPrintGroup { margin-top: 12px; padding-top: 7px; border-top: 1px dashed #333; }
+  .cpKitchenPrintGroup h2 { margin: 0 0 7px; font-size: 14px; }
+  .cpKitchenPrintItem { display: grid; gap: 2px; padding: 6px 0; border-bottom: 1px dotted #aaa; }
+  .cpKitchenPrintItem strong { font-size: 14px; }
+  .cpKitchenPrintItem small, .cpKitchenPrintNote { font-size: 11px; }
+}
+.paymentMethodsCard, .cashierThemeSettingsCard { display: grid; gap: 12px; min-width: 0; }
+.paymentMethodsHeading { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.paymentMethodsHeading h2 { margin: 0; }
+.paymentMethodsHeading p { margin: 4px 0 0; color: #786b88; font-size: .86rem; }
+.paymentMethodsHeading > span { flex: 0 0 auto; padding: 6px 10px; border-radius: 999px; background: #e6f5ec; color: #276346; font-size: .76rem; font-weight: 750; }
+.paymentMethodTile { display: grid; gap: 10px; padding: 12px; border: 1px solid #e6dfef; border-radius: 16px; background: #fbfaff; }
+.paymentMethodTile.enabled { border-color: #c8e5d4; background: #f5fbf7; }
+.paymentMethodTileTop { display: flex; align-items: center; gap: 11px; min-width: 0; }
+.paymentMethodIdentity { display: grid; gap: 2px; flex: 1; min-width: 0; }
+.paymentMethodIdentity strong { color: #332644; font-size: .95rem; }
+.paymentMethodIdentity small { color: #81748e; font-size: .74rem; text-transform: capitalize; }
+.paymentMethodState { padding: 4px 8px; border-radius: 999px; font-size: .72rem; font-weight: 750; }
+.paymentMethodState.on { background: #d9f3e4; color: #286447; }
+.paymentMethodState.off { background: #eeeaf2; color: #756a80; }
+.paymentMethodLabel { display: grid; gap: 5px; color: #71667d; font-size: .78rem; font-weight: 650; }
+.paymentMethodLabel input { min-height: 40px; width: 100%; padding: 0 11px; border: 1px solid #ddd3e9; border-radius: 11px; background: #fff; color: #342b46; font: inherit; }
+.paymentMethodsSave { justify-self: start; }
+.cashierThemeChoices { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
+.cashierThemeChoices button { display: flex; align-items: center; gap: 9px; min-height: 46px; padding: 7px 10px; border: 1px solid #e2d9eb; border-radius: 13px; background: white; color: #493d59; text-align: left; font: inherit; font-size: .84rem; font-weight: 650; cursor: pointer; }
+.cashierThemeChoices button.selected { border-color: var(--control-accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--control-accent), transparent 82%); }
+.cashierThemeChoices button > span { display: grid; place-items: center; width: 25px; height: 25px; border-radius: 8px; color: white; font-weight: 800; }
+.receiptPrintSettingsCard { display: grid; gap: 12px; }
+.receiptPrintSettingsCard h2 { margin: 0; }
+.receiptPrintSettingsCard p { margin: 4px 0 0; color: #786b88; font-size: .85rem; }
+.receiptPaperChoices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.receiptPaperChoices button { display: grid; gap: 3px; min-height: 64px; padding: 9px; border: 1px solid #e2d9eb; border-radius: 13px; background: #fff; color: #493d59; text-align: left; font: inherit; cursor: pointer; }
+.receiptPaperChoices button.selected { border-color: var(--control-accent); background: #f6f1fc; box-shadow: inset 0 0 0 1px var(--control-accent); }
+.receiptPaperChoices strong { font-size: .9rem; }
+.receiptPaperChoices small { color: #81748e; font-size: .7rem; }
+.cpPinHeaderFocused { display: grid; justify-items: center; text-align: center; gap: 9px; margin: 22px 0 14px; }
+.cpPinBack { justify-self: start; display: inline-flex; align-items: center; gap: 4px; min-height: 38px; padding: 0 10px; border: 0; border-radius: 11px; background: #f1eafb; color: #51377d; font: inherit; font-weight: 700; cursor: pointer; }
+.cpPinBack svg { transform: rotate(180deg); }
+.cpPinAvatar { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 22px; background: #ede5fb; color: var(--control-accent); font-size: 1.6rem; font-weight: 800; }
+.cpPinHeaderFocused h1 { font-size: 1.3rem; }
+.cpPinHeaderFocused p { margin: -5px 0 0; }
+.cpCartHeadingText { display: grid; gap: 3px; min-width: 0; }
+.cashierFlow .cpCartHeader h2 { color: #342b46; font-size: 1.02rem; line-height: 1.2; }
+.cpCartHeadingText > span { color: #7d708a; font-size: .72rem; font-weight: 600; }
+.cpCartHeaderActions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 5px; }
+.cashierFlow .cpOrderPane { min-width: 0; overflow: hidden; background: #fff !important; color: #342b46 !important; }
+.cashierFlow .cpCustomerBox { background: #f7f4fb; border-color: #e6dfef; }
+.cashierFlow .cpSegRow { background: #ece6f5; }
+.cashierFlow .cpSegRow button { color: #655777; font-size: .79rem; }
+.cashierFlow .cpSegRow button.active { background: var(--cp-accent); color: #fff; box-shadow: 0 2px 5px #35264b20; }
+.cashierFlow .cpCartFooter { border-color: #e8e1ef; }
+.cashierFlow .cpPayBigBtn { background: var(--cp-accent); border-radius: 15px; font-size: 1rem; }
+.cashierFlow .cpOrderCard { padding: 0; gap: 0; border-width: 1px; overflow: hidden; background: white !important; }
+.cashierFlow .cpOrderCardTop { min-height: 56px; padding: 9px 12px 14px; background: #eee7f8; }
+.cashierFlow .cpOrderCard.status-waiting .cpOrderCardTop { background: #ffe4da; }
+.cashierFlow .cpOrderCard.status-preparing .cpOrderCardTop { background: #fff0c8; }
+.cashierFlow .cpOrderCard.status-ready .cpOrderCardTop { background: #d8f2e4; }
+.cashierFlow .cpOrderCard.status-served .cpOrderCardTop { background: #e8e0fa; }
+.cashierFlow .cpOrderCardTop > div { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px; min-width: 0; }
+.cashierFlow .cpStandTag { padding: 4px 8px; margin: 0; border-radius: 999px; background: #fff9; color: #4f3d61; font-size: .77rem; }
+.cashierFlow .cpOrderNum { color: #59496b; font-size: .75rem; overflow-wrap: anywhere; }
+.cashierFlow .cpOrderCardTop > strong { font-size: .78rem; }
+.cashierFlow .orderSummaryMeta { position: relative; z-index: 1; margin: -9px 9px 0; padding: 9px 9px 5px; border-radius: 14px 14px 0 0; background: #fff; font-size: .82rem; }
+.cashierFlow .orderSummaryMeta > strong { font-size: .86rem; }
+.cashierFlow .orderDetailBody { padding: 8px 12px 12px; font-size: .82rem; }
+.cashierFlow .cpOrderMeta, .cashierFlow .cpOrderItems { font-size: .78rem; }
+.cashierFlow .cpOrderItems { gap: 4px; }
+.cashierFlow .cpOrderItems > li > strong { font-size: .82rem; }
+.cashierFlow .cpOrderItems .cpCartMeta { font-size: .7rem; }
+.cashierFlow .cpOrderStatusBtns button { min-height: 35px; padding: 4px 3px; border-radius: 10px; font-size: .7rem; }
+.cashierFlow .cpOrderCard.late { border-color: #e9bba9; }
+@media print {
+  body:has(.cashierFlow .cpReceiptLines) .cashierFlow .cpModalCard:has(.cpReceiptLines) {
+    width: var(--receipt-paper-width, 80mm) !important; max-width: none !important; box-sizing: border-box; margin: 0; padding: 4mm;
+  }
+  body:has(.ctBillDialog) .ctBillDialog { width: var(--receipt-paper-width, 80mm) !important; max-width: none !important; box-sizing: border-box; }
+  body:has(.cpReprintPrint) * { visibility: hidden !important; }
+  body:has(.cpReprintPrint) .cpReprintPrint, body:has(.cpReprintPrint) .cpReprintPrint * { visibility: visible !important; }
+  body:has(.cpReprintPrint) .cpReprintPrint { display: block !important; position: absolute; inset: 0 auto auto 0; width: var(--receipt-paper-width, 80mm); max-width: none; box-sizing: border-box; padding: 4mm; color: #111; background: #fff; font: 12px/1.35 Arial, sans-serif; }
+  .cpReprintPrint h1 { margin: 0; font-size: 16px; }
+  .cpReprintPrint p { margin: 4px 0; }
+}
+@media (max-width: 720px) {
+  .paymentMethodsHeading { align-items: flex-start; }
+  .paymentMethodsHeading > span { margin-top: 2px; }
+  .paymentMethodsSave { width: 100%; }
+  .receiptPaperChoices { grid-template-columns: 1fr; }
+  .cpPinScreen { min-height: calc(100dvh - 20px); padding: 12px; }
+  .cpPinCard { padding: 18px 15px; border-radius: 22px; }
+  .cpCartHeader { align-items: flex-start; }
+  .cpCartHeaderActions .apBtnSmall { min-height: 34px; padding: 0 9px; font-size: .75rem; }
+  .cashierFlow .cpOrderCardTop { padding: 8px 10px 13px; }
+  .cashierFlow .orderSummaryMeta { margin-left: 7px; margin-right: 7px; }
+  .cashierFlow .cpOrderStatusBtns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cpCompFields { grid-template-columns: 1fr; }
+  .cpSplitPayments { grid-template-columns: 1fr; }
+  .cpUpsellBox > div { grid-template-columns: 1fr; }
+}
+@media (max-width: 480px) {
+  .catalogHeading .primaryBtn { width: 100%; }
+  .catalogThumb { width: 52px; height: 52px; flex-basis: 52px; }
+  .catalogItems.cards .catalogItem { grid-template-columns: 52px minmax(0, 1fr) auto; }
+}
+
+.cpOrderDropdownToggle {
+  width: auto; min-width: 0; flex: 1 1 120px; border: 0; padding: 0; background: transparent; color: inherit; cursor: pointer;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; text-align: left;
+}
+.cpOrderDropdownToggle > svg { grid-column: 2; grid-row: 1 / span 2; transition: transform .18s ease; color: #79698b; }
+.cpOrderDropdownToggle[aria-expanded="true"] > svg { transform: rotate(180deg); }
+.cashierFlow .cpCustomerBox { display: grid; gap: 9px; }
+.cashierTopbar .cashierShiftBar { display: none; }
+.cashierTopbar { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "nav language profile"; align-items: center; }
+.cashierTopbar .cashierIconNav { grid-area: nav; }
+.cashierTopbar .cashierLanguageSwitch { grid-area: language; }
+.cashierTopbar .cashierProfile { grid-area: profile; }
+.cpCartHeader { flex-wrap: wrap; }
+.cpOrderMeta { display: flex; align-items: center; justify-content: flex-end; gap: 6px; flex: 0 1 auto; }
+.cpOrderLocation, .cpWaitingCount { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 32px; padding: 0 9px; border: 1px solid #e5dcef; border-radius: 999px; background: #fff; color: #5e4a77; font-size: .73rem; font-weight: 750; white-space: nowrap; }
+.cpWaitingCount { cursor: pointer; background: #fff6dc; border-color: #f3dfaa; color: #805d13; }
+.cpServiceDropdown { position: relative; display: flex; align-items: center; gap: 9px; min-height: 46px; width: 100%; padding: 0 12px; border: 1px solid #e5dcef; border-radius: 13px; background: #fff; color: #55416e; }
+.cpServiceDropdown > svg:first-child { flex: 0 0 auto; color: var(--cp-accent); }
+.cpServiceDropdown > svg:last-child { flex: 0 0 auto; pointer-events: none; color: #79698b; }
+.cpServiceDropdown select { appearance: none; min-width: 0; flex: 1; height: 44px; border: 0; outline: 0; background: transparent; color: #49395d; font: inherit; font-size: .86rem; font-weight: 700; cursor: pointer; }
+.cpServiceDropdown:focus-within { outline: 2px solid #8b68c3; outline-offset: 2px; }
+.cpTableAssignPicker { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 7px; padding: 10px; border: 1px solid #e6ddf2; border-radius: 13px; background: #fff; }
+.cpTableAssignPicker label { grid-column: 1 / -1; color: #59486f; font-size: .75rem; font-weight: 750; }
+.cpTableAssignPicker select { min-width: 0; min-height: 42px; padding: 0 10px; border: 1px solid #e5dcef; border-radius: 10px; background: #faf8fc; color: #49395d; font: inherit; font-size: .82rem; }
+.cpTableAssignPicker button { min-height: 42px; padding: 0 11px; border: 1px solid #e5dcef; border-radius: 10px; background: #fff; color: #6e607c; font-size: .73rem; font-weight: 700; }
+.cpChooseTableButton { justify-self: start; display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 12px; border: 1px solid #d9c9f3; border-radius: 11px; background: #f5f0fc; color: #583b7c; font: inherit; font-size: .8rem; font-weight: 750; cursor: pointer; }
+.cpCartSubmitActions { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 8px; margin-top: 8px; }
+.cpCartSubmitActions .cpPayBigBtn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-width: 0; margin-top: 0; }
+.cpSubmitOrderBtn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 52px; padding: 0 12px; border: 1px solid #d9c9f3; border-radius: 15px; background: #f5f0fc; color: #57377f; font: inherit; font-size: .9rem; font-weight: 750; cursor: pointer; }
+.cpSubmitOrderBtn:disabled { opacity: .5; cursor: not-allowed; }
+.cpOrderLifecycle { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 8px 0 10px; }
+.cpOrderLifecycle > span { display: grid; align-content: center; gap: 4px; min-width: 0; min-height: 52px; padding: 6px 8px; border: 1px solid #ebe5f0; border-radius: 11px; background: #fbfafc; }
+.cpOrderLifecycle small { color: #867a90; font-size: .65rem; font-weight: 700; }
+.cpOrderLifecycle strong, .cpOrderLifecycle select { overflow: hidden; color: #51435f; font-size: .72rem; font-weight: 750; text-overflow: ellipsis; white-space: nowrap; }
+.cpOrderLifecycle .state-unpaid, .cpOrderLifecycle .state-open, .cpOrderLifecycle .state-pending, .cpOrderLifecycle .state-waiting, .cpOrderLifecycle .state-unassigned { color: #9a6613; }
+.cpOrderLifecycle .state-paid, .cpOrderLifecycle .state-completed, .cpOrderLifecycle .state-assigned, .cpOrderLifecycle .state-ready, .cpOrderLifecycle .state-delivered { color: #16804a; }
+.cpOrderLifecycle .state-refunded, .cpOrderLifecycle .state-cancelled { color: #b64146; }
+.cpOrderLifecycle .cpDeliveryState { grid-column: span 2; }
+.cpOrderLifecycle select { min-width: 0; min-height: 29px; padding: 0 5px; border: 1px solid #e5dcef; border-radius: 7px; background: #fff; font: inherit; }
+.ctUnassignedOrders { display: grid; gap: 8px; margin: 0 0 12px; padding: 11px; border: 1px solid #f0dba4; border-radius: 15px; background: #fff9e8; }
+.ctUnassignedOrders > header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.ctUnassignedOrders > header > div { display: grid; gap: 2px; }
+.ctUnassignedOrders > header strong { color: #604915; font-size: .84rem; }
+.ctUnassignedOrders > header small, .ctUnassignedOrders > p { margin: 0; color: #8a7135; font-size: .72rem; }
+.ctUnassignedOrders > header b { display: grid; place-items: center; min-width: 26px; height: 26px; padding: 0 6px; border-radius: 999px; background: #f2d979; color: #61450c; font-size: .78rem; }
+.ctUnassignedOrderList { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+.ctUnassignedOrderList button { display: grid; gap: 2px; flex: 0 0 auto; min-height: 44px; padding: 6px 10px; border: 1px solid #eadba9; border-radius: 10px; background: #fff; color: #4e4024; text-align: left; }
+.ctUnassignedOrderList button[aria-pressed="true"] { border-color: #8051b6; background: #f3eafd; color: #57377f; }
+.ctUnassignedOrderList button span { font-size: .74rem; font-weight: 750; }
+.ctUnassignedOrderList button small { font-size: .67rem; }
+.ctGroupTabs { gap: 16px; padding: 4px 0 9px; border-bottom: 1px solid #e7e0ed; }
+.ctPlan:not(.isEditing) > .ctGroupTabs { width: calc(100% - 48px); }
+.ctGroupTabs button { min-height: 40px; padding: 4px 2px 7px; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: transparent; color: #786b87; font-size: .82rem; font-weight: 700; }
+.ctGroupTabs button[aria-pressed="true"] { border-bottom-color: #68459f; background: transparent; color: #4f3674; }
+.ctBillActions .ctPayButton { background: #68459f; color: #fff; }
+.telegramSettingsCard { display: grid; gap: 12px; }
+.telegramSettingsHead { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.telegramSettingsHead h2 { margin: 0; }
+.telegramSettingsHead p { margin: 4px 0 0; color: #786d84; font-size: .8rem; }
+.telegramState { padding: 5px 10px; border-radius: 999px; background: #f1edf4; color: #716779; font-size: .72rem; font-weight: 800; }
+.telegramState.on { background: #dcf5e7; color: #21643e; }
+.telegramEnabledToggle { display: flex; align-items: center; gap: 8px; min-height: 42px; color: #473b53; font-size: .82rem; font-weight: 650; }
+.telegramEnabledToggle input { width: 18px; height: 18px; accent-color: #68459f; }
+.telegramSecretHint { margin: 0; padding: 10px; border-radius: 11px; background: #f7f4fa; color: #716779; font-size: .74rem; line-height: 1.45; }
+.telegramSettingsActions { display: flex; flex-wrap: wrap; gap: 7px; }
+.telegramSettingsActions button { min-height: 42px; padding: 0 12px; border: 1px solid #e2d8ec; border-radius: 11px; background: #fff; color: #59486f; font: inherit; font-size: .79rem; font-weight: 700; }
+.telegramSettingsActions .primaryBtn { border-color: #68459f; background: #68459f; color: #fff; }
+.telegramSettingsActions button:disabled { opacity: .5; }
+.telegramReportResult { margin: 0; color: #19663a; font-size: .8rem; }
+.menuSettings, .menuQr, .menuRequestList { display: grid; gap: 12px; }
+.menuSettings a { overflow-wrap: anywhere; color: #68459f; }
+.menuQr { justify-items: start; }
+.menuQr img { width: 180px; height: 180px; border: 1px solid #e6dcef; border-radius: 12px; }
+.menuRequestQueue { margin: 10px 0; padding: 12px; border: 1px solid #d9c9f3; border-radius: 15px; background: #f5effc; }
+.menuRequestQueue summary { display: flex; align-items: center; gap: 8px; color: #533679; font-weight: 750; cursor: pointer; }
+.menuRequestQueue summary b { border-radius: 999px; padding: 2px 8px; background: #68459f; color: white; }
+.menuRequestList { margin-top: 10px; gap: 8px; }
+.menuRequestList article { padding: 10px; border-radius: 12px; background: white; }
+.menuRequestList p { margin: 5px 0; color: #655972; font-size: .83rem; }
+.menuRequestList article div { display: flex; gap: 8px; margin-top: 8px; }
+.menuRequestList button { min-height: 40px; padding: 0 12px; border: 0; border-radius: 10px; background: #eee6f7; color: #553b76; font-weight: 700; }
+.menuRequestList button:last-child { background: #68459f; color: white; }
+@media (max-width: 520px) { .telegramSettingsActions { display: grid; grid-template-columns: 1fr; } }
+@media (max-width: 440px) {
+  .cpCartSubmitActions { grid-template-columns: 1fr 1fr; gap: 6px; }
+  .cpCartSubmitActions > button { min-height: 48px; padding: 0 6px; font-size: .77rem; }
+  .cpCartSubmitActions svg { width: 15px; height: 15px; }
+  .cpOrderLifecycle { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cpOrderLifecycle .cpDeliveryState { grid-column: span 2; }
+}
+@media (max-width: 700px) {
+  .cashierTopbar { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "nav nav" "language profile"; }
+  .cashierTopbar .cashierIconNav { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .cashierTopbar .cashierLanguageSwitch { justify-self: start; }
+  .cashierTopbar .cashierProfile { justify-self: end; }
+  .cpCartHeader { align-items: center; }
+  .cpOrderMeta { order: 3; flex: 1 1 100%; justify-content: flex-start; }
+}
+.cpCustomerProfile { position: relative; min-width: 0; }
+.cpCustomerDropdown {
+  width: 100%; min-height: 48px; display: flex; align-items: center; gap: 10px; padding: 6px 11px;
+  border: 1px solid #e5dcef; border-radius: 13px; background: #fff; color: #49395d; cursor: pointer; text-align: left;
+}
+.cpCustomerDropdown > svg:first-child { flex: 0 0 auto; padding: 7px; box-sizing: content-box; border-radius: 50%; background: #eee7f8; }
+.cpCustomerDropdown > svg:last-child { margin-left: auto; flex: 0 0 auto; }
+.cpCustomerValue { display: grid; gap: 1px; min-width: 0; }
+.cpCustomerValue small { color: #887a97; font-size: .68rem; font-weight: 600; }
+.cpCustomerValue strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .88rem; }
+.cpCustomerDropdownBody { display: flex; gap: 7px; margin-top: 7px; }
+.cpCustomerDropdownBody input { min-width: 0; flex: 1; min-height: 39px; font-size: .84rem; }
+.cpCustomerDropdownBody button { flex: 0 0 auto; min-height: 39px; padding: 0 10px; border: 1px solid #dfd4ed; border-radius: 10px; background: #fff; color: #665475; font-size: .75rem; font-weight: 700; }
+.cpCustomerOptions { display: grid; gap: 4px; max-height: 190px; overflow-y: auto; margin-top: 5px; padding: 4px; border: 1px solid #e8e0ef; border-radius: 12px; background: #fff; }
+.cpCustomerOptions button { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 38px; padding: 5px 8px; border: 0; border-radius: 8px; background: #fff; color: #473755; text-align: left; font-size: .82rem; }
+.cpCustomerOptions button:hover { background: #f6f1fa; }
+.cpCustomerOptions button span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cpCustomerOptions button small { color: #837790; }
+.cpCartTotals { display: grid; gap: 5px; margin-bottom: 8px; }
+.cpCartTotals > div { display: flex; justify-content: space-between; gap: 12px; color: #786d84; font-size: .8rem; }
+.cpCartTotals .discount { color: #b94e38; }
+.cpCartTotals strong { color: inherit; font-weight: 700; }
+.cashierFlow .cpCartRow {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto auto auto;
+  gap: 3px 8px; align-items: center; padding: 11px 12px; border: 1px solid #e9e3ee;
+  border-radius: 15px; background: #fff; box-shadow: 0 2px 7px rgb(46 35 61 / 5%);
+}
+.cpCartRowInfo { display: contents; }
+.cpCartItemName { grid-column: 1; grid-row: 1; min-width: 0; overflow: hidden; color: #332741; font-size: .92rem; line-height: 1.25; text-overflow: ellipsis; white-space: nowrap; }
+.cpCartVariant { grid-column: 1; grid-row: 2; min-width: 0; overflow: hidden; color: #887f91; font-size: .72rem; line-height: 1.25; text-overflow: ellipsis; white-space: nowrap; }
+.cpCartDeleteIcon { grid-column: 2; grid-row: 1 / span 2; display: grid; place-items: center; width: 44px; height: 44px; flex: 0 0 44px; border: 0; border-radius: 12px; background: #fff; color: #c84b4b; cursor: pointer; }
+.cpCartDeleteIcon:hover { background: #f8f6f9; }
+.cashierFlow .cpCartRow .cpCartNote { grid-column: 1 / -1; grid-row: 3; margin: 2px 0; font-size: .73rem; }
+.cashierFlow .cpCartRow .cpCartLinePrice { grid-column: 1; grid-row: 4; display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 7px; min-width: 0; margin: 0; color: var(--cp-accent); font-size: 1rem; font-weight: 800; line-height: 1.2; }
+.cpCartLinePrice del { color: #958b9e; font-size: .72rem; font-weight: 500; }
+.cpCartItemBottom { display: contents; }
+.cashierFlow .cpCartRow .cpCartRowActions { grid-column: 2; grid-row: 4; display: flex; flex-direction: row; align-items: center; justify-content: flex-end; gap: 4px; }
+.cashierFlow .cpCartRow .cpQtyPad { display: inline-flex; align-items: center; justify-content: center; gap: 0; min-height: 44px; padding: 2px; border: 1px solid #e6e1ea; border-radius: 999px; background: #fbfafc; }
+.cashierFlow .cpCartRow .cpQtyPad button { width: 44px; min-width: 44px; height: 44px; border: 0; border-radius: 50%; background: transparent; color: #4c4058; font-size: 1.1rem; }
+.cashierFlow .cpCartRow .cpQtyPad span { min-width: 22px; text-align: center; font-size: .84rem; }
+.cpCartIconAction, .cashierFlow .cpCartRow .cpItemDiscountBtn { display: grid; place-items: center; width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0; border: 1px solid #e7e0ed; border-radius: 13px; background: #fff; color: #69577c; cursor: pointer; }
+.cpCartIconAction:hover, .cashierFlow .cpCartRow .cpItemDiscountBtn:hover { background: #f5f0f9; }
+.cashierFlow .cpCartRow .cpItemDiscountBtn.active { border-color: #d5c5e8; background: #f0e8f8; color: #573c75; }
+.cpItemDiscountBadge { display: inline-flex; align-items: center; min-height: 22px; padding: 2px 7px; border-radius: 999px; background: #f7eafa; color: #69477d; font-size: .68rem; font-weight: 700; }
+.cpCartLinePrice .cpOverrideMeta { flex-basis: 100%; color: #81778b; font-size: .66rem; }
+.cpCartLinePrice del { color: #92879e; font-size: .76rem; font-weight: 500; }
+.cpItemDiscountModal { display: grid; gap: 12px; }
+.cpItemDiscountActions { display: flex; flex-wrap: wrap; gap: 8px; }
+.cpItemDiscountActions button { flex: 1 1 auto; min-height: 42px; }
+.cpItemDiscountModal .cpCartHeader { align-items: center; }
+.cpItemDiscountModal .cpCartHeader h2 { margin: 0; }
+@media (max-width: 600px) {
+  .cpCartInner > .cpCartHeader { align-items: center; flex-wrap: wrap; }
+  .cpCartInner > .cpCartHeaderActions { flex: 1 1 100%; gap: 4px; }
+  .cpCartInner > .cpCartHeaderActions > button { flex: 1 1 auto; }
+  .cpCartHeadingText { max-width: none; }
+  .cpCustomerDropdownBody { flex-direction: column; }
+  .cpCustomerDropdownBody button { width: 100%; }
+  .cpItemDiscountActions { display: grid; grid-template-columns: 1fr 1fr; }
+  .cpItemDiscountActions .apBtnSave { grid-column: 1 / -1; }
+}
+@media (max-width: 480px) {
+  .cpPinCard { padding: 15px 12px; }
+  .cpPinHeaderFocused { grid-template-columns: 46px minmax(0, 1fr); justify-items: start; align-items: center; gap: 5px 10px; margin: 12px 0 11px; text-align: left; }
+  .cpPinHeaderFocused .cpPinBack { grid-column: 1 / -1; min-height: 32px; margin-bottom: 2px; padding: 0 8px; font-size: .78rem; }
+  .cpPinHeaderFocused .cpPinAvatar { grid-column: 1; grid-row: 2; width: 44px; height: 44px; border-radius: 14px; font-size: 1.2rem; }
+  .cpPinHeaderFocused h1 { grid-column: 2; grid-row: 2; align-self: end; margin: 0; font-size: 1.08rem; overflow-wrap: anywhere; }
+  .cpPinHeaderFocused p { grid-column: 1 / -1; margin: 1px 0 0; font-size: .83rem; }
+  .cpPinDots { gap: 11px; margin-bottom: 13px; }
+  .cpKeypad { gap: 8px; }
+  .cpKeypad button { min-height: 58px; border-radius: 15px; font-size: 1.25rem; }
+  .cashierOrderFilters { gap: 6px; margin-bottom: 10px; scrollbar-width: none; }
+  .cashierOrderFilters::-webkit-scrollbar { display: none; }
+  .cashierOrderFilters button { min-height: 34px; padding: 5px 10px; border-radius: 10px; font-size: .75rem; }
+}
+
+/* Final cashier cart and PIN screen polish */
+.cashierFlow .cpCartRow { border-color: #e5e7eb; border-radius: 15px; background: #fff; box-shadow: 0 2px 8px rgb(37 30 47 / 5%); }
+.cpCartItemName { font-size: 16px; }
+.cpCartVariant { font-size: 12px; color: #81798b; }
+.cashierFlow .cpCartRow .cpCartLinePrice { color: var(--control-accent, #6d28d9); font-size: 16px; }
+.cashierFlow .cpCartRow .cpCartRowActions { gap: 8px; }
+.cpCartDirectActions { display: flex; align-items: center; gap: 8px; }
+.cpCartActionMore { display: none; }
+.cpPinScreen { min-height: calc(100dvh - 12px); padding: clamp(10px, 3vw, 28px); border: 0; border-radius: 0; background: #faf9fc; }
+.cpPinCard { max-width: 520px; padding: clamp(18px, 4vw, 28px); border-color: #e5e7eb; border-radius: 24px; box-shadow: 0 12px 36px rgb(40 29 56 / 8%); }
+.cpPinTopbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 18px; }
+.cpPinTopbar .cashierBrand { min-width: 0; }
+.cpPinTopbar .cashierBrandMark { background: #f3e8ff; color: #6d28d9; }
+.cpPinTopbar .cashierBrand strong { font-size: 1rem; }
+.cpPinTopbar .cashierLanguageSwitch { flex: 0 0 auto; }
+.cpPinSelectHeader { align-items: center; margin-bottom: 15px; }
+.cpPinSelectHeader h1 { color: #292333; font-size: 1.25rem; line-height: 1.25; }
+.cpPinSelectHeader p { margin-top: 5px; color: #777180; font-size: .84rem; }
+.cpManageStaffLink { flex: 0 0 auto; min-height: 40px; padding: 0 8px; border: 0; border-radius: 10px; background: transparent; color: #6d28d9; font: inherit; font-size: .78rem; font-weight: 700; cursor: pointer; }
+.cpManageStaffLink:hover { background: #f3e8ff; }
+.cpPinStatusBanner { display: flex; align-items: center; gap: 8px; margin: 0 0 14px; padding: 9px 11px; border: 1px solid #f2dfaa; border-radius: 12px; background: #fff8df; color: #725619; font-size: .76rem; font-weight: 650; line-height: 1.4; }
+.cpPinStatusBanner svg { flex: 0 0 auto; }
+.cpStaffGrid { width: 100%; max-width: 440px; margin: 0 auto; grid-template-columns: repeat(auto-fit, minmax(138px, 1fr)); justify-content: center; gap: 10px; }
+.cpStaffTile { min-height: 112px; border-color: #e5e7eb; border-radius: 16px; background: #fff; color: #30283b; box-shadow: 0 2px 8px rgb(37 30 47 / 4%); }
+.cpStaffTile:hover, .cpStaffTile:focus-visible { border-color: #a77bea; background: #fbf8ff; outline: 2px solid #f3e8ff; outline-offset: 1px; }
+.cpStaffTile:active { background: #f3e8ff; transform: scale(.985); }
+.cpStaffTile .cpAvatar { width: 46px; height: 46px; background: #166534; }
+.cpStaffTile strong { font-size: .94rem; }
+.cpStaffTile small { color: #7d7485; }
+.cpPinHeaderFocused { justify-items: stretch; text-align: left; align-items: center; grid-template-columns: 44px minmax(0, 1fr); gap: 8px 12px; margin: 6px 0 16px; }
+.cpPinHeaderFocused .cpPinBack { grid-column: 1 / -1; min-height: 44px; color: #6d28d9; background: #f3e8ff; }
+.cpPinAvatar { width: 44px; height: 44px; border-radius: 14px; background: #166534; color: #fff; font-size: 1.15rem; }
+.cpPinSelectedText { min-width: 0; display: grid; gap: 1px; }
+.cpPinSelectedText > strong { color: #30283b; font-size: .92rem; }
+.cpPinHeaderFocused .cpPinSelectedText h1 { margin: 0; color: #30283b; font-size: 1.15rem; }
+.cpPinHeaderFocused .cpPinSelectedText p { margin: 0; color: #777180; font-size: .78rem; }
+.cpPinDots span { width: 16px; height: 16px; border-color: #b9a8d1; }
+.cpPinDots span.filled { border-color: #6d28d9; background: #6d28d9; }
+.cpKeypad { gap: 9px; }
+.cpKeypad button { min-height: 58px; border-color: #e5e7eb; border-radius: 15px; background: #faf9fc; color: #30283b; }
+.cpKeypad button:active { background: #f3e8ff; }
+@media (max-width: 600px) {
+  .cpStaffGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cpStaffTile { min-height: 112px; padding: 14px 8px; }
+  .cpPinSelectHeader { align-items: flex-start; }
+}
+@media (max-width: 359px) {
+  .cashierFlow .cpCartDirectActions { display: none; }
+  .cashierFlow .cpCartActionMore { display: grid; place-items: center; width: 44px; min-width: 44px; height: 44px; padding: 0; border: 1px solid #e7e0ed; border-radius: 13px; background: #fff; color: #69577c; cursor: pointer; }
+}
+.cpPinScreen { box-sizing: border-box; width: 100%; overflow-x: hidden; padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
+.cpPinCard { box-sizing: border-box; min-width: 0; overflow: hidden; }
+.cpPinHeaderFocused { position: relative; display: block; min-width: 0; margin: 0 auto 14px; padding: 0; text-align: center; }
+.cpPinHeaderFocused .cpPinBack { position: absolute; z-index: 1; top: 0; left: 0; display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-width: 48px; min-height: 48px; padding: 0 10px; border: 0; border-radius: 12px; background: #f3e8ff; color: #5b21b6; font-size: .82rem; font-weight: 700; }
+.cpPinHeaderFocused .cpPinBack svg { transform: rotate(180deg); }
+.cpPinProfileBlock { display: grid; justify-items: center; gap: 5px; width: 100%; max-width: 320px; margin: 0 auto; padding: 8px 52px 0; text-align: center; }
+.cpPinHeaderFocused .cpPinAvatar { display: grid; place-items: center; width: 68px; height: 68px; margin-bottom: 2px; border-radius: 20px; background: #6d28d9; color: #fff; font-size: 1.7rem; font-weight: 800; box-shadow: 0 5px 14px rgb(109 40 217 / 20%); }
+.cpPinStaffName { color: #30283b; font-size: 1.08rem; font-weight: 750; }
+.cpPinHeaderFocused .cpPinProfileBlock h1 { margin: 1px 0 0; color: #30283b; font-size: 1.24rem; line-height: 1.25; }
+.cpPinHeaderFocused .cpPinProfileBlock p { margin: 0; color: #777180; font-size: .82rem; line-height: 1.4; }
+.cpPinPadWrap { width: 100%; max-width: 360px; margin: 0 auto; }
+.cpPinDots { display: flex; align-items: center; justify-content: center; gap: 17px; margin: 18px 0 22px; }
+.cpPinDots span { width: 20px; height: 20px; border: 2px solid #c4b5fd; border-radius: 50%; background: #f3e8ff; transition: transform .15s ease, background-color .15s ease, border-color .15s ease; }
+.cpPinDots span.filled { border-color: #6d28d9; background: #6d28d9; box-shadow: 0 0 0 4px rgb(109 40 217 / 10%); animation: pin-dot-pop .18s ease-out; }
+@keyframes pin-dot-pop { from { transform: scale(.78); } to { transform: scale(1); } }
+.cpKeypad { width: 100%; max-width: 360px; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0 auto; }
+.cpKeypad button { min-width: 0; min-height: 60px; border: 1px solid #e5e7eb; border-radius: 14px; background: #fafafa; color: #2f2938; font-size: 20px; font-weight: 750; box-shadow: 0 1px 2px rgb(35 25 45 / 4%); touch-action: manipulation; transition: transform .12s ease, background-color .12s ease; }
+.cpKeypad button.muted { background: #f3f4f6; color: #5f5968; font-size: .88rem; }
+.cpKeypad button:active { transform: scale(.97); background: #f3e8ff; }
+.cpKeypad button:focus-visible, .cpPinHeaderFocused .cpPinBack:focus-visible { outline: 3px solid #c4b5fd; outline-offset: 2px; }
+@media (max-width: 380px) {
+  .cpPinCard { padding: 16px 12px; }
+  .cpPinTopbar { margin-bottom: 16px; }
+  .cpPinProfileBlock { padding-right: 48px; padding-left: 48px; }
+  .cpPinDots { gap: 14px; margin-top: 16px; margin-bottom: 18px; }
+  .cpKeypad { gap: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cpPinDots span, .cpKeypad button { transition: none; }
+  .cpPinDots span.filled { animation: none; }
 }

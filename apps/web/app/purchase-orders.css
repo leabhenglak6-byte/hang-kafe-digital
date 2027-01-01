@@ -1,0 +1,118 @@
+/* ==========================================================================
+   Purchase Orders Page — summary strip, filter chips & compact mobile polish
+   ========================================================================== */
+
+.poSummaryStrip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.poSummaryTile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 1px solid #e7dff1;
+  background: #ffffff;
+  color: #4a356a;
+  font-size: 0.76rem;
+  font-weight: 650;
+}
+
+.poSummaryTile strong {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: #241838;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.poSummaryTile.warn {
+  background: #fff7e6;
+  border-color: #f2dcad;
+  color: #8a560f;
+}
+
+.poSummaryTile.warn strong {
+  color: #7c4a08;
+}
+
+.poSummaryTile.info {
+  background: #f3edfc;
+  border-color: #dfd1f5;
+  color: #553981;
+}
+
+.poFilterChips {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.poFilterChip {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid #e2d8ef;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #574175;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 650;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.poFilterChip[aria-pressed="true"] {
+  background: #65449a;
+  border-color: #65449a;
+  color: #ffffff;
+}
+
+.poFilterChip small {
+  font-size: 0.7rem;
+  opacity: 0.8;
+  font-variant-numeric: tabular-nums;
+}
+
+.poPayAction {
+  background: #65449a !important;
+  color: #ffffff !important;
+  border-color: #65449a !important;
+}
+
+@media (max-width: 720px) {
+  .poPage {
+    gap: 10px;
+  }
+
+  .poSummaryStrip {
+    gap: 6px;
+  }
+
+  .poSummaryTile {
+    padding: 9px 10px;
+    border-radius: 13px;
+    font-size: 0.7rem;
+  }
+
+  .poSummaryTile strong {
+    font-size: 1rem;
+  }
+
+  .poFilterChip {
+    min-height: 31px;
+    padding: 0 10px;
+    font-size: 0.74rem;
+  }
+}

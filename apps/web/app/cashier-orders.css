@@ -1,0 +1,904 @@
+/* ==========================================================================
+   Cashier Orders (KDS) Page — clean, compact, cohesive UI/UX polish
+   ========================================================================== */
+
+/* Toolbar */
+.cpScreen.cashierFlow .orderViewToolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.cpScreen.cashierFlow .orderViewToolbar h2 {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: #241838;
+  letter-spacing: -0.02em;
+}
+
+.cpScreen.cashierFlow .orderViewSwitch {
+  display: inline-flex;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 12px;
+  background: #efe8f9;
+  border: 0;
+}
+
+.cpScreen.cashierFlow .orderViewSwitch button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 34px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #5d4779;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cpScreen.cashierFlow .orderViewSwitch button[aria-pressed="true"] {
+  background: #65449a;
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(101, 68, 154, 0.24);
+}
+
+/* Unified elevated control card */
+.cpScreen.cashierFlow .coControlCard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  margin-bottom: 12px;
+  border: 1px solid #e7dff1;
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: 0 3px 12px rgba(42, 26, 68, 0.05);
+}
+
+/* Active / Inactive / All segmented switcher */
+.cpScreen.cashierFlow .coScopeTabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 0;
+  border-radius: 13px;
+  background: #f2ecf9;
+}
+
+.cpScreen.cashierFlow .coScopeBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #5b4579;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.cpScreen.cashierFlow .coScopeBtn[aria-pressed="true"] {
+  background: #ffffff;
+  color: #361f5e;
+  box-shadow: 0 2px 6px rgba(48, 28, 78, 0.12);
+}
+
+.cpScreen.cashierFlow .coScopeBtn small {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: rgba(101, 68, 154, 0.1);
+  font-size: 0.7rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.cpScreen.cashierFlow .coScopeBtn[aria-pressed="true"] small {
+  background: #65449a;
+  color: #ffffff;
+}
+
+.cpScreen.cashierFlow .coScopeDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+}
+
+.cpScreen.cashierFlow .coScopeDot.active {
+  background: #16a34a;
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.18);
+}
+
+.cpScreen.cashierFlow .coScopeDot.inactive {
+  background: #9ca3af;
+}
+
+/* Combined compact Date dropdown + Status chips row */
+.cpScreen.cashierFlow .coFilterRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 2px 0 0;
+}
+
+.cpScreen.cashierFlow .coDateSelectWrap {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 0 9px;
+  border: 1px solid #e1d7ef;
+  border-radius: 10px;
+  background: #f8f5fc;
+  color: #4f3575;
+  cursor: pointer;
+}
+
+.cpScreen.cashierFlow .coDateSelectWrap select {
+  border: 0;
+  background: transparent;
+  color: #361f5e;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  padding-right: 2px;
+  min-height: 30px;
+}
+
+.cpScreen.cashierFlow .coDateSelectWrap select:focus {
+  outline: none;
+}
+
+.cpScreen.cashierFlow .coFilterDivider {
+  flex: 0 0 1px;
+  height: 20px;
+  background: #e9e1f2;
+}
+
+.cpScreen.cashierFlow .coControlCard .cashierOrderFilters {
+  flex: 1 1 0;
+  min-width: 0;
+  margin-bottom: 0 !important;
+  padding: 0 0 2px !important;
+  gap: 5px;
+  scrollbar-width: none;
+}
+
+.cpScreen.cashierFlow .coControlCard .cashierOrderFilters::-webkit-scrollbar {
+  display: none;
+}
+
+.cpScreen.cashierFlow .coControlCard .cashierOrderFilters button {
+  min-height: 32px;
+  padding: 0 11px;
+  font-size: 0.76rem;
+  border-radius: 10px;
+  background: #faf8fd;
+  border-color: #e6ddf2;
+}
+
+.cpScreen.cashierFlow .coControlCard .cashierOrderFilters button[aria-pressed="true"] {
+  background: #65449a;
+  border-color: #65449a;
+  color: #ffffff;
+}
+
+.cpScreen.cashierFlow .coChipCount {
+  margin-left: 4px;
+  font-size: 0.7rem;
+  opacity: 0.75;
+  font-variant-numeric: tabular-nums;
+}
+
+.cpScreen.cashierFlow .coTimeWrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.cpScreen.cashierFlow .coNewBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #16a34a;
+  color: #ffffff;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  animation: coPulse 1.8s ease-in-out infinite;
+}
+
+@keyframes coPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.35); }
+  50% { box-shadow: 0 0 0 5px rgba(22, 163, 74, 0); }
+}
+
+.cpScreen.cashierFlow .waitMuted {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #847794;
+  white-space: nowrap;
+}
+
+/* Hide legacy red late dot on inactive/served orders */
+.cpScreen.cashierFlow .cpOrderCard.is-inactive::after,
+.cpScreen.cashierFlow .cpOrderCard.is-inactive::before {
+  display: none !important;
+}
+
+.cpScreen.cashierFlow .cpOrderCard.is-inactive {
+  opacity: 0.88;
+}
+
+.cpScreen.cashierFlow .cpOrderCard.is-new {
+  border-color: #86efac !important;
+  box-shadow: 0 4px 16px rgba(22, 163, 74, 0.14) !important;
+}
+
+.cpScreen.cashierFlow .coEmptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 36px 20px;
+  border: 1px dashed #d8cbe9;
+  border-radius: 18px;
+  background: #faf8fd;
+  color: #6b5b7e;
+  text-align: center;
+  grid-column: 1 / -1;
+}
+
+.cpScreen.cashierFlow .coEmptyState strong {
+  color: #271a3b;
+  font-size: 0.98rem;
+}
+
+.cpScreen.cashierFlow .coEmptyState span {
+  font-size: 0.84rem;
+}
+
+/* Date range filter chips */
+.cpScreen.cashierFlow .coDateFilters {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 6px;
+  overflow-x: auto;
+  margin-bottom: 8px;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.cpScreen.cashierFlow .coDateFilters::-webkit-scrollbar {
+  display: none;
+}
+
+.cpScreen.cashierFlow .coDateChip {
+  flex: 0 0 auto;
+  min-height: 30px;
+  padding: 0 11px;
+  border: 1px solid #e2d8ef;
+  border-radius: 999px;
+  background: #faf8fd;
+  color: #5d4779;
+  font: inherit;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.cpScreen.cashierFlow .coDateChip:hover {
+  background: #f1eaf9;
+}
+
+.cpScreen.cashierFlow .coDateChip[aria-pressed="true"] {
+  background: #3d2466;
+  border-color: #3d2466;
+  color: #ffffff;
+}
+
+/* Filter chips with sleek thin scrollbar */
+.cpScreen.cashierFlow .cashierOrderFilters {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 6px;
+  overflow-x: auto;
+  margin-bottom: 12px;
+  padding: 2px 0 7px;
+  scrollbar-width: thin;
+  scrollbar-color: #d4c5ea transparent;
+  -webkit-overflow-scrolling: touch;
+}
+
+.cpScreen.cashierFlow .cashierOrderFilters::-webkit-scrollbar {
+  height: 4px;
+}
+
+.cpScreen.cashierFlow .cashierOrderFilters::-webkit-scrollbar-thumb {
+  background: #d4c5ea;
+  border-radius: 999px;
+}
+
+.cpScreen.cashierFlow .cashierOrderFilters button {
+  flex: 0 0 auto;
+  min-height: 34px;
+  padding: 0 13px;
+  border: 1px solid #e3d9ef;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #543e73;
+  font-size: 0.8rem;
+  font-weight: 650;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.cpScreen.cashierFlow .cashierOrderFilters button[aria-pressed="true"] {
+  background: #65449a;
+  border-color: #65449a;
+  color: #ffffff;
+  box-shadow: 0 3px 10px rgba(101, 68, 154, 0.2);
+}
+
+/* Order cards */
+.cpScreen.cashierFlow .cpOrdersGrid {
+  gap: 10px;
+}
+
+.cpScreen.cashierFlow .cpOrderCard {
+  overflow: hidden;
+  border: 1px solid #e6ddf2 !important;
+  border-radius: 18px !important;
+  background: #ffffff !important;
+  padding: 0 !important;
+  box-shadow: 0 2px 12px rgba(42, 26, 68, 0.05) !important;
+}
+
+.cpScreen.cashierFlow .cpOrderCard.status-waiting {
+  border-top: 3px solid #dfa026 !important;
+}
+
+.cpScreen.cashierFlow .cpOrderCard.status-preparing {
+  border-top: 3px solid #4f63cf !important;
+}
+
+.cpScreen.cashierFlow .cpOrderCard.status-ready {
+  border-top: 3px solid #229867 !important;
+}
+
+.cpScreen.cashierFlow .cpOrderCard.status-served {
+  border-top: 3px solid #b4a1cf !important;
+}
+
+/* Flat crisp card header */
+.cpScreen.cashierFlow .cpOrderCardTop {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  padding: 11px 13px 8px !important;
+  margin: 0 !important;
+  background: #faf8fd !important;
+  border-bottom: 1px solid #f0eaf7 !important;
+  border-radius: 0 !important;
+}
+
+.cpScreen.cashierFlow .cpOrderCard.status-ready .cpOrderCardTop {
+  background: #f1fbf6 !important;
+  border-bottom-color: #daf2e5 !important;
+}
+
+.cpScreen.cashierFlow .cpOrderCard.status-waiting .cpOrderCardTop {
+  background: #fffbf0 !important;
+  border-bottom-color: #f6e8be !important;
+}
+
+.cpScreen.cashierFlow .cpOrderCard.status-preparing .cpOrderCardTop {
+  background: #f3f5ff !important;
+  border-bottom-color: #dde2fb !important;
+}
+
+.cpScreen.cashierFlow .cpStandTag {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid #e3d9ef;
+  color: #362254;
+  font-size: 0.74rem;
+  font-weight: 750;
+}
+
+.cpScreen.cashierFlow .cpOrderNum {
+  font-size: 0.78rem;
+  font-weight: 650;
+  color: #6b5a80;
+  margin-left: 6px;
+}
+
+.cpScreen.cashierFlow .waitLate {
+  font-size: 0.76rem;
+  font-weight: 750;
+  color: #c2410c;
+  white-space: nowrap;
+}
+
+.cpScreen.cashierFlow .waitOk {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #166c49;
+  white-space: nowrap;
+}
+
+/* Summary row */
+.cpScreen.cashierFlow .orderSummaryMeta {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  margin: 0 !important;
+  padding: 10px 13px !important;
+  border-radius: 0 !important;
+  background: #ffffff !important;
+}
+
+.cpScreen.cashierFlow .orderSummaryMeta strong {
+  font-size: 1rem;
+  font-weight: 800;
+  color: #231736;
+  font-variant-numeric: tabular-nums;
+}
+
+.cpScreen.cashierFlow .orderExpandButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 30px;
+  padding: 0 10px;
+  border: 1px solid #e3d9ef;
+  border-radius: 999px;
+  background: #f5effd;
+  color: #4f3478;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Detail body */
+.cpScreen.cashierFlow .orderDetailBody {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 13px 13px !important;
+  border-top: 1px dashed #ebe3f3 !important;
+  background: #fcfaff;
+}
+
+.cpScreen.cashierFlow .cpOrderMeta {
+  font-size: 0.76rem;
+  color: #77688a;
+  margin: 0;
+}
+
+/* Compact 2x2 lifecycle grid */
+.cpScreen.cashierFlow .cpOrderLifecycle {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 6px !important;
+  margin: 0 !important;
+}
+
+.cpScreen.cashierFlow .cpOrderLifecycle > span {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 1px !important;
+  padding: 7px 10px !important;
+  border: 1px solid #ece4f5 !important;
+  border-radius: 11px !important;
+  background: #ffffff !important;
+}
+
+.cpScreen.cashierFlow .cpOrderLifecycle small {
+  font-size: 0.68rem !important;
+  color: #7f7091 !important;
+  font-weight: 600 !important;
+}
+
+.cpScreen.cashierFlow .cpOrderLifecycle strong {
+  font-size: 0.8rem !important;
+  font-weight: 750 !important;
+}
+
+/* Interactive order item checklist with multi-qty counter */
+.cpScreen.cashierFlow .coCheckItems {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cpScreen.cashierFlow .coCheckRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 11px;
+  border: 1px solid #e8dff2;
+  border-radius: 12px;
+  background: #ffffff;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+
+.cpScreen.cashierFlow .coCheckRow.done {
+  background: #f0fbf5;
+  border-color: #bfe8d1;
+}
+
+.cpScreen.cashierFlow .coItemCheck {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: #16a34a;
+  cursor: pointer;
+}
+
+.cpScreen.cashierFlow .coCheckInfo {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  cursor: pointer;
+}
+
+.cpScreen.cashierFlow .coCheckInfo strong {
+  font-size: 0.88rem;
+  color: #25193a;
+  line-height: 1.35;
+}
+
+.cpScreen.cashierFlow .coCheckRow.done .coCheckInfo strong {
+  color: #166534;
+  text-decoration: line-through;
+  opacity: 0.85;
+}
+
+.cpScreen.cashierFlow .coCheckQty {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 6px;
+  margin-right: 4px;
+  border-radius: 6px;
+  background: #f0e8fb;
+  color: #543680;
+  font-size: 0.76rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.cpScreen.cashierFlow .coCheckRow.done .coCheckQty {
+  background: #d1fae5;
+  color: #15803d;
+}
+
+.cpScreen.cashierFlow .coCheckSub {
+  font-size: 0.74rem;
+  color: #7c6d8e;
+}
+
+.cpScreen.cashierFlow .coQtyCounter {
+  flex: 0 0 auto;
+  min-width: 48px;
+  min-height: 30px;
+  padding: 0 9px;
+  border: 1.5px solid #d9c9f0;
+  border-radius: 999px;
+  background: #f7f3fc;
+  color: #543485;
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+
+.cpScreen.cashierFlow .coQtyCounter.partial {
+  border-color: #eab308;
+  background: #fef9c3;
+  color: #854d0e;
+}
+
+.cpScreen.cashierFlow .coQtyCounter.done {
+  border-color: #16a34a;
+  background: #16a34a;
+  color: #ffffff;
+}
+
+/* Order items */
+.cpScreen.cashierFlow .cpOrderItems {
+  margin: 0 !important;
+  padding: 8px 12px 8px 26px !important;
+  border-radius: 11px;
+  background: #ffffff;
+  border: 1px solid #ece4f5;
+  font-size: 0.84rem;
+}
+
+/* Compact status buttons row */
+.cpScreen.cashierFlow .cpOrderStatusBtns {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 6px !important;
+  margin: 0 !important;
+}
+
+.cpScreen.cashierFlow .cpOrderStatusBtns button {
+  min-height: 36px !important;
+  padding: 0 4px !important;
+  border: 1px solid #e1d7ef !important;
+  border-radius: 10px !important;
+  background: #ffffff !important;
+  color: #4b356b !important;
+  font-size: 0.74rem !important;
+  font-weight: 700 !important;
+  cursor: pointer;
+}
+
+.cpScreen.cashierFlow .cpOrderStatusBtns button.active {
+  background: #65449a !important;
+  border-color: #65449a !important;
+  color: #ffffff !important;
+  box-shadow: 0 3px 10px rgba(101, 68, 154, 0.22);
+}
+
+/* Prominent Record Payment CTA */
+.cpScreen.cashierFlow .coPayBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #6d47aa 0%, #58358f 100%);
+  color: #ffffff;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 750;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(91, 56, 147, 0.25);
+  transition: transform 0.1s ease, filter 0.12s ease;
+}
+
+.cpScreen.cashierFlow .coPayBtn:hover {
+  filter: brightness(1.05);
+}
+
+.cpScreen.cashierFlow .coPayBtn:active {
+  transform: scale(0.985);
+}
+
+/* Visual 4-step kitchen status stepper */
+.cpScreen.cashierFlow .coFlowWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 10px 10px;
+  border: 1px solid #ebe3f3;
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+.cpScreen.cashierFlow .coFlowTrack {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.cpScreen.cashierFlow .coFlowLine {
+  position: absolute;
+  top: 13px;
+  left: 12.5%;
+  right: 12.5%;
+  height: 3px;
+  border-radius: 999px;
+  background: #ebe4f5;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.cpScreen.cashierFlow .coFlowLine span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #7a52ba 0%, #5f3c96 100%);
+  transition: width 0.24s ease;
+}
+
+.cpScreen.cashierFlow .coFlowStep {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 0 2px;
+  border: 0;
+  background: transparent;
+  color: #827394;
+  font: inherit;
+  cursor: pointer;
+}
+
+.cpScreen.cashierFlow .coFlowDot {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 2px solid #dcd1eb;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #7d6d90;
+  font-size: 0.74rem;
+  font-weight: 800;
+  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.cpScreen.cashierFlow .coFlowStep.done .coFlowDot {
+  border-color: #65449a;
+  background: #f0e8fb;
+  color: #553586;
+}
+
+.cpScreen.cashierFlow .coFlowStep.active .coFlowDot {
+  border-color: #65449a;
+  background: #65449a;
+  color: #ffffff;
+  box-shadow: 0 0 0 4px rgba(101, 68, 154, 0.16);
+}
+
+.cpScreen.cashierFlow .coFlowLabel {
+  font-size: 0.7rem;
+  font-weight: 650;
+  line-height: 1.25;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.cpScreen.cashierFlow .coFlowStep.active .coFlowLabel {
+  color: #3f246a;
+  font-weight: 800;
+}
+
+.cpScreen.cashierFlow .coFlowStep.done .coFlowLabel {
+  color: #593e82;
+}
+
+.cpScreen.cashierFlow .coFlowNextBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 38px;
+  padding: 0 12px;
+  border: 1px solid #d9c9f0;
+  border-radius: 10px;
+  background: #f4eeff;
+  color: #4b2f7a;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 750;
+  cursor: pointer;
+  transition: background 0.14s ease, transform 0.1s ease;
+}
+
+.cpScreen.cashierFlow .coFlowNextBtn:hover {
+  background: #e9dffd;
+}
+
+.cpScreen.cashierFlow .coFlowNextBtn:active {
+  transform: scale(0.985);
+}
+
+/* Compact 2x2 secondary actions */
+.cpScreen.cashierFlow .coActionGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.cpScreen.cashierFlow .coSubAction {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 0 8px;
+  border: 1px solid #e4d9f2;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #4c366e;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 650;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cpScreen.cashierFlow .coSubAction:hover {
+  background: #f6f1fc;
+}
+
+.cpScreen.cashierFlow .coSubAction.warn {
+  border-color: #f3d7a8;
+  background: #fff9ed;
+  color: #93580c;
+}
+
+.cpScreen.cashierFlow .coSubAction.danger {
+  border-color: #f4cbc2;
+  background: #fff5f3;
+  color: #b43622;
+}
+
+/* Legacy fallback */
+.cpScreen.cashierFlow .orderDetailBody > button {
+  min-height: 38px !important;
+  border-radius: 11px !important;
+  font-size: 0.82rem !important;
+  font-weight: 700 !important;
+  margin: 0 !important;
+}
+
+@media (max-width: 420px) {
+  .cpScreen.cashierFlow .cpOrderStatusBtns {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .cpScreen.cashierFlow .cpOrderStatusBtns button {
+    font-size: 0.78rem !important;
+  }
+}

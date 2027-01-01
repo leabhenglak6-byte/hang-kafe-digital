@@ -1,0 +1,43 @@
+.publicMenu { min-height: 100dvh; max-width: 1100px; margin: 0 auto; padding: 20px 16px 110px; color: #30263b; background: #faf8fc; }
+.publicMenu * { box-sizing: border-box; }
+.publicMenu button { cursor: pointer; font: inherit; }
+.pmHeader, .pmBrand, .pmLang, .pmCardBody footer, .pmSheetHead, .pmLines > div, .pmStepper { display: flex; align-items: center; }
+.pmHeader, .pmCardBody footer, .pmSheetHead, .pmLines > div { justify-content: space-between; gap: 10px; }
+.pmBrand { gap: 10px; min-width: 0; }
+.pmBrand > img, .pmBrand > span { width: 48px; height: 48px; border-radius: 15px; object-fit: cover; }
+.pmBrand > span, .pmPlaceholder { display: grid; place-items: center; background: #eee4fb; font-size: 25px; }
+.pmBrand h1, .pmCardBody h2, .pmSheet h2 { margin: 0; line-height: 1.25; }
+.pmBrand h1 { font-size: clamp(19px, 4vw, 28px); }
+.pmBrand small, .pmCardBody p, .pmHint, .pmLines small { color: #756a81; }
+.pmLang { gap: 2px; padding: 3px; border-radius: 24px; background: #eee6f7; }
+.pmLang button, .pmCategories button, .pmSizes button { border: 0; padding: 8px 12px; border-radius: 20px; background: transparent; color: #553b76; font-weight: 700; }
+.pmLang button[aria-pressed=true], .pmCategories button[aria-pressed=true], .pmSizes button[aria-pressed=true] { background: #68459f; color: white; }
+.pmCategories { display: flex; gap: 7px; overflow-x: auto; padding: 18px 0; scrollbar-width: thin; }
+.pmCategories button, .pmSizes button { background: #eee6f7; white-space: nowrap; }
+.pmGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(165px, 100%), 1fr)); gap: 12px; }
+.pmCard { overflow: hidden; border: 1px solid #e7dfed; border-radius: 18px; background: white; box-shadow: 0 3px 12px #39244b0b; }
+.pmCard > img, .pmPlaceholder { width: 100%; height: clamp(115px, 23vw, 210px); object-fit: cover; }
+.pmCardBody { padding: 12px; }
+.pmCardBody h2 { font-size: 16px; }
+.pmCardBody p { font-size: 13px; margin: 5px 0 10px; }
+.pmCardBody footer { margin-top: 10px; color: #68459f; font-size: 14px; }
+.pmCardBody footer button, .pmStepper button { width: 38px; height: 38px; border: 0; border-radius: 50%; background: #68459f; color: white; font-size: 21px; }
+.pmCartBar, .pmPrimary { background: #68459f; color: white; border: 0; font-weight: 750; }
+.pmCartBar { position: fixed; z-index: 10; bottom: max(12px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); width: min(94%, 600px); display: flex; justify-content: space-between; gap: 10px; padding: 15px 18px; border-radius: 18px; box-shadow: 0 5px 22px #35204b35; }
+.pmOverlay { position: fixed; z-index: 20; inset: 0; background: #21152d70; display: flex; align-items: center; justify-content: center; padding: 12px; }
+.pmSheet { width: min(100%, 460px); max-height: 90dvh; overflow: auto; display: grid; gap: 14px; padding: 20px; border-radius: 22px; background: white; }
+.pmSheetHead button { border: 0; border-radius: 50%; width: 40px; height: 40px; background: #eee6f7; font-size: 22px; }
+.pmSizes, .pmLines { display: grid; gap: 8px; }
+.pmSizes { display: flex; flex-wrap: wrap; }
+.pmLines { max-height: 35dvh; overflow: auto; }
+.pmLines > div { padding: 8px 0; border-bottom: 1px solid #eee7f2; }
+.pmLines small { display: block; margin-top: 4px; }
+.pmStepper { gap: 8px; }
+.pmStepper button { width: 34px; height: 34px; background: #eee6f7; color: #553b76; }
+.pmSheet label { display: grid; gap: 5px; font-size: 14px; }
+.pmSheet textarea { width: 100%; min-height: 65px; border: 1px solid #ded3e7; border-radius: 12px; padding: 10px; font: inherit; }
+.pmPrimary { min-height: 48px; border-radius: 14px; }
+.pmSuccess, .pmEmpty, .pmHint { padding: 14px; border-radius: 14px; background: #e0f4e8; }
+.pmSuccess button { margin-left: 8px; border: 0; background: transparent; }
+.pmEmpty, .pmHint { background: #f0e9f8; text-align: center; }
+@media (max-width: 540px) { .pmOverlay { align-items: flex-end; padding: 0; } .pmSheet { border-radius: 22px 22px 0 0; padding-bottom: max(20px, env(safe-area-inset-bottom)); } }

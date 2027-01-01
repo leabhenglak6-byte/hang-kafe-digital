@@ -1,0 +1,1073 @@
+/* ==========================================================================
+   Add / Edit Product Screen — cohesive soft-lavender POS redesign
+   ========================================================================== */
+
+.apScreen {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: #291c3e;
+  max-width: 1080px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 0 16px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+
+/* Sticky top bar */
+.apTopbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 0;
+  padding: 10px 14px;
+  border: 1px solid #e7dff1;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 4px 16px rgba(45, 29, 71, 0.06);
+}
+
+.apTitleWrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.apBackBtn {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid #e2d8ef;
+  border-radius: 11px;
+  background: #faf7fe;
+  color: #4f3673;
+  cursor: pointer;
+  transition: background 0.14s ease;
+}
+
+.apBackBtn:hover:not(:disabled) {
+  background: #efe7fa;
+}
+
+.apTitleText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.apTopbar h1 {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 780;
+  letter-spacing: -0.02em;
+  color: #231736;
+  line-height: 1.2;
+}
+
+.apTitleSub {
+  font-size: 0.76rem;
+  color: #7c6d8e;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.apTopActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+.apBtnCancel,
+.apBtnSave,
+.apBtnSecondary,
+.apBtnSmall,
+.apBtnRemove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+  white-space: nowrap;
+}
+
+.apBtnCancel {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid #dfd5ec;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #543e73;
+  font-size: 0.85rem;
+}
+
+.apBtnCancel:hover:not(:disabled) {
+  background: #f5effb;
+}
+
+.apBtnSave {
+  min-height: 40px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 12px;
+  background: #65449a;
+  color: #ffffff;
+  font-size: 0.85rem;
+  box-shadow: 0 4px 12px rgba(101, 68, 154, 0.25);
+}
+
+.apBtnSave:hover:not(:disabled) {
+  background: #553586;
+}
+
+.apBtnSecondary {
+  min-height: 40px;
+  padding: 0 13px;
+  border: 1px solid #dcd1eb;
+  border-radius: 11px;
+  background: #f8f4fd;
+  color: #4f3574;
+  font-size: 0.82rem;
+}
+
+.apBtnSecondary:hover:not(:disabled) {
+  background: #ede4f9;
+  border-color: #c9b5e4;
+}
+
+.apBtnSmall {
+  min-height: 34px;
+  padding: 0 11px;
+  border: 1px solid #e1d7ef;
+  border-radius: 10px;
+  background: #faf7fe;
+  color: #4f3574;
+  font-size: 0.78rem;
+}
+
+.apBtnSmall:hover:not(:disabled) {
+  background: #efe7fa;
+  border-color: #c9b5e4;
+}
+
+.apBtnRemove {
+  min-height: 34px;
+  padding: 0 10px;
+  border: 1px solid #f4cbc2;
+  border-radius: 10px;
+  background: #fff5f3;
+  color: #b43622;
+  font-size: 0.76rem;
+}
+
+.apBtnRemove:hover:not(:disabled) {
+  background: #ffe8e3;
+}
+
+.apBtnCancel:disabled,
+.apBtnSave:disabled,
+.apBtnSecondary:disabled,
+.apBtnSmall:disabled,
+.apBtnRemove:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Validation error */
+.apAlertError {
+  padding: 11px 14px;
+  border: 1px solid #f4c6bc;
+  border-radius: 14px;
+  background: #fff1ee;
+  color: #9b2d1b;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+/* Main 2-column layout */
+.apLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(290px, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.apColLeft,
+.apColRight {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+/* Cards */
+.apCard {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid #e7dff1;
+  border-radius: 20px;
+  background: #ffffff;
+  box-shadow: 0 2px 10px rgba(42, 26, 68, 0.04);
+}
+
+.apCardTitle {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 750;
+  color: #261a3b;
+}
+
+.apCardHeaderRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 0;
+}
+
+/* Basic info with integrated photo */
+.apBasicTop {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.apPhotoBlock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  flex: 0 0 auto;
+}
+
+.apPhotoFrame {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1.5px dashed #d3c5e6;
+  background: #f8f4fd;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: #7c6799;
+  font-size: 0.72rem;
+  font-weight: 650;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+
+.apPhotoFrame:hover {
+  border-color: #8b68c0;
+  background: #f2eafb;
+}
+
+.apPhotoFrame.hasImage {
+  border-style: solid;
+  border-color: #dfd4ee;
+}
+
+.apPhotoFrame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.apPhotoBtns {
+  display: flex;
+  gap: 6px;
+}
+
+.apPhotoNote {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #166534;
+}
+
+.apPhotoErr {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #b43622;
+}
+
+.apBasicFields {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Inputs & fields */
+.apGrid2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.apField {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  margin-bottom: 0;
+}
+
+.apField label {
+  font-size: 0.78rem;
+  font-weight: 650;
+  color: #5b4776;
+}
+
+.apField input,
+.apField select,
+.apInlineBar input,
+.apNewIngGrid input,
+.apNewAddonBox input,
+.apRecipeRow input,
+.apAddonPriceWrap input {
+  width: 100%;
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid #dfd5ec;
+  border-radius: 12px;
+  background: #faf8fd;
+  color: #25193a;
+  font: inherit;
+  font-size: 0.9rem;
+  transition: border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+}
+
+.apField input:focus,
+.apInlineBar input:focus,
+.apNewIngGrid input:focus,
+.apNewAddonBox input:focus,
+.apRecipeRow input:focus,
+.apAddonPriceWrap input:focus {
+  outline: none;
+  background: #ffffff;
+  border-color: #7c5cb0;
+  box-shadow: 0 0 0 3px rgba(124, 92, 176, 0.14);
+}
+
+.apCategoryControls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.apInlineBar {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+/* Clean zero-conflict Size selector cards (replaces legacy .apSizeTile/.apSizeCheck) */
+.apSizeCards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.apSizeCard {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1.5px solid #e6ddf2;
+  border-radius: 14px;
+  background: #faf8fd;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+  user-select: none;
+}
+
+.apSizeCard:hover {
+  border-color: #cbb8e6;
+}
+
+.apSizeCard.on {
+  background: #ffffff;
+}
+
+.apSizeCard.selected {
+  border-color: #65449a;
+  background: #f5effd;
+  box-shadow: 0 0 0 3px rgba(101, 68, 154, 0.12);
+}
+
+.apSizeCardTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.apSizeCardBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 26px;
+  padding: 0 7px;
+  border-radius: 8px;
+  background: #ece3f7;
+  color: #5b447c;
+  font-size: 0.84rem;
+  font-weight: 800;
+}
+
+.apSizeCard.selected .apSizeCardBadge {
+  background: #65449a;
+  color: #ffffff;
+}
+
+.apSizeSwitch {
+  position: relative;
+  flex: 0 0 auto;
+  width: 34px;
+  height: 20px;
+  padding: 2px;
+  border: 0;
+  border-radius: 999px;
+  background: #d8cfe6;
+  cursor: pointer;
+  transition: background 0.16s ease;
+}
+
+.apSizeSwitch.checked {
+  background: #65449a;
+}
+
+.apSizeSwitch:focus-visible {
+  outline: 2px solid #65449a;
+  outline-offset: 2px;
+}
+
+.apSizeSwitchThumb {
+  display: block;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(38, 22, 62, 0.25);
+  transition: transform 0.16s ease;
+}
+
+.apSizeSwitch.checked .apSizeSwitchThumb {
+  transform: translateX(14px);
+}
+
+.apSizeCardPrice {
+  font-size: 0.88rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  color: #291a40;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.apSizeCard.off .apSizeCardPrice {
+  color: #8c7e9f;
+  font-weight: 600;
+}
+
+.apSizeDisabledBox {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px dashed #d9cdea;
+  border-radius: 12px;
+  background: #faf8fd;
+  color: #6b5b7e;
+  font-size: 0.84rem;
+}
+
+/* Selected size details & recipe */
+.apSizeDetail {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid #ece3f6;
+  border-radius: 16px;
+  background: #fcfaff;
+}
+
+.apSizeDetailTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.apPriceField {
+  flex: 1 1 180px;
+  max-width: 240px;
+}
+
+.apPriceInputWrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.apPriceInputWrap input {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 32px 0 12px;
+  border: 1px solid #dfd5ec;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #25193a;
+  font: inherit;
+  font-size: 0.96rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.apPriceInputWrap input:focus {
+  outline: none;
+  border-color: #65449a;
+  box-shadow: 0 0 0 3px rgba(101, 68, 154, 0.14);
+}
+
+.apInputSuffix {
+  position: absolute;
+  right: 12px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #77668a;
+  pointer-events: none;
+}
+
+.apCopyWrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.78rem;
+  color: #746585;
+  font-weight: 600;
+}
+
+.apCopyBtns {
+  display: flex;
+  gap: 6px;
+}
+
+.apRecipeHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid #ece3f6;
+}
+
+.apRecipeHeader strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.9rem;
+  color: #2d1f44;
+  white-space: nowrap;
+}
+
+.apRecipeCount {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #ece3f7;
+  color: #553c7a;
+  font-size: 0.72rem;
+  font-weight: 750;
+}
+
+.apRecipeBtns {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.apNewIngBox,
+.apNewAddonBox {
+  padding: 12px;
+  border: 1px solid #e4dbef;
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+.apNewIngGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
+  align-items: center;
+}
+
+/* Compact, clean recipe list */
+.apRecipeList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.apRecipeItem {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) 128px 72px 36px;
+  gap: 8px;
+  align-items: center;
+  padding: 8px;
+  border: 1px solid #e8dff2;
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.apRecipeItemSelect {
+  min-width: 0;
+}
+
+.apQtyUnitBox {
+  display: flex;
+  align-items: center;
+  border: 1px solid #dfd5ec;
+  border-radius: 10px;
+  background: #faf8fd;
+  overflow: hidden;
+  min-height: 38px;
+}
+
+.apQtyUnitBox:focus-within {
+  border-color: #65449a;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(101, 68, 154, 0.14);
+}
+
+.apQtyUnitBox input {
+  width: 100%;
+  min-width: 0;
+  min-height: 36px;
+  padding: 0 6px 0 10px;
+  border: 0;
+  background: transparent;
+  color: #25193a;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.apQtyUnitBox input:focus {
+  outline: none;
+}
+
+.apQtyUnitTag {
+  flex: 0 0 auto;
+  padding: 0 10px 0 6px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #6f5d86;
+  background: transparent;
+}
+
+.apRecipeItemCost {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #2b1d42;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.apRecipeTrashBtn {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid #f4d3cc;
+  border-radius: 10px;
+  background: #fff7f5;
+  color: #b43622;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+
+.apRecipeTrashBtn:hover {
+  background: #ffe8e3;
+  border-color: #ecafa2;
+}
+
+/* Live margin summary bar */
+.apMarginBar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.apMarginStat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: #f3edfb;
+  color: #5b4677;
+  font-size: 0.74rem;
+}
+
+.apMarginStat strong {
+  font-size: 0.96rem;
+  color: #281940;
+  font-variant-numeric: tabular-nums;
+}
+
+.apMarginStat.profit {
+  background: #e9f9f1;
+  color: #166242;
+}
+
+.apMarginStat.profit strong {
+  color: #135539;
+}
+
+.apMarginStat.loss {
+  background: #fff0ec;
+  color: #9e3120;
+}
+
+.apMarginStat.loss strong {
+  color: #8b2818;
+}
+
+.apEmptyText {
+  margin: 0;
+  font-size: 0.83rem;
+  color: #7b6c8d;
+  line-height: 1.45;
+}
+
+/* Add-ons list */
+.apAddonList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.apAddonRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 108px;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid #ebe3f3;
+  border-radius: 12px;
+  background: #faf8fd;
+}
+
+.apAddonRow strong {
+  font-size: 0.88rem;
+  color: #2a1d40;
+  overflow-wrap: anywhere;
+}
+
+.apAddonPriceWrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.apAddonPriceWrap input {
+  min-height: 36px;
+  padding: 0 24px 0 10px;
+  font-size: 0.84rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.apAddonPriceWrap span {
+  position: absolute;
+  right: 9px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #766688;
+  pointer-events: none;
+}
+
+/* More accordion */
+.apMoreCard {
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.apMoreSummary {
+  padding: 14px 18px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #4f3673;
+  cursor: pointer;
+  list-style: none;
+}
+
+.apMoreSummary::-webkit-details-marker {
+  display: none;
+}
+
+.apMoreBody {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 0 18px 18px;
+  border-top: 1px solid #f0eaf7;
+  padding-top: 14px;
+}
+
+/* Danger / Visibility card for Edit mode */
+.apDangerCard {
+  border-color: #f2deda;
+  background: #fffbfa;
+}
+
+.apDangerRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.apDangerInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.apDangerInfo strong {
+  font-size: 0.88rem;
+  color: #2f203d;
+}
+
+.apDangerInfo small {
+  font-size: 0.78rem;
+  color: #7a6875;
+}
+
+.apDangerActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .apLayout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 720px) {
+  .apScreen {
+    gap: 10px;
+    padding: 0 0 12px;
+  }
+
+  .apLayout,
+  .apColLeft,
+  .apColRight {
+    gap: 10px;
+  }
+
+  .apTopbar {
+    padding: 8px 10px;
+    border-radius: 14px;
+    gap: 8px;
+  }
+
+  .apTopbar h1 {
+    font-size: 1rem;
+  }
+
+  .apTitleSub {
+    display: none;
+  }
+
+  .apBtnCancel,
+  .apBtnSave {
+    min-height: 36px;
+    padding: 0 11px;
+    font-size: 0.8rem;
+    border-radius: 10px;
+  }
+
+  .apCard {
+    padding: 13px;
+    gap: 11px;
+    border-radius: 16px;
+  }
+
+  .apBasicTop {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .apPhotoBlock {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+  }
+
+  .apPhotoFrame {
+    width: 72px;
+    height: 72px;
+    border-radius: 14px;
+  }
+
+  .apGrid2 {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .apCategoryControls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .apSizeCards {
+    gap: 6px;
+  }
+
+  .apSizeCard {
+    gap: 8px;
+    padding: 8px 9px;
+    border-radius: 12px;
+  }
+
+  .apSizeCardBadge {
+    min-width: 24px;
+    height: 24px;
+    font-size: 0.78rem;
+  }
+
+  .apSizeSwitch {
+    width: 30px;
+    height: 18px;
+  }
+
+  .apSizeSwitchThumb {
+    width: 14px;
+    height: 14px;
+  }
+
+  .apSizeSwitch.checked .apSizeSwitchThumb {
+    transform: translateX(12px);
+  }
+
+  .apSizeCardPrice {
+    font-size: 0.78rem;
+  }
+
+  .apSizeDetail {
+    padding: 10px;
+    gap: 10px;
+  }
+
+  .apPriceField {
+    max-width: none;
+    flex-basis: 100%;
+  }
+
+  .apCopyWrap {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .apRecipeItem {
+    grid-template-columns: minmax(0, 1fr) auto 36px;
+    gap: 7px 8px;
+    padding: 8px;
+  }
+
+  .apRecipeItemSelect {
+    grid-column: 1 / 3;
+  }
+
+  .apRecipeTrashBtn {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  .apQtyUnitBox {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .apRecipeItemCost {
+    grid-column: 2 / 4;
+    grid-row: 2;
+    align-self: center;
+    padding-right: 4px;
+  }
+
+  .apMarginBar {
+    gap: 6px;
+  }
+
+  .apMarginStat {
+    padding: 8px 9px;
+  }
+
+  .apMarginStat strong {
+    font-size: 0.86rem;
+  }
+
+  .apAddonRow {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    padding: 9px 10px;
+  }
+
+  .apAddonPriceWrap {
+    grid-column: 1 / -1;
+  }
+
+  .apDangerActions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

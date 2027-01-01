@@ -101,7 +101,7 @@ export function OverviewDashboard({ branchId, timezone, currency, rate, locale, 
     {error && <p className="alert error">{error}</p>}
     <>
       <div className="overviewIntro">
-        <div><p className="overviewKicker">{t("BRANCH SNAPSHOT", "ទិដ្ឋភាពសាខា")}</p>
+        <div><p className="overviewKicker">{t("DAILY SNAPSHOT", "ទិដ្ឋភាពប្រចាំថ្ងៃ")}</p>
           <h2>{t("Your daily overview", "ទិដ្ឋភាពប្រចាំថ្ងៃ")}</h2></div>
       </div>
       <div className="overviewMetrics">{cards.map((card) =>
@@ -114,13 +114,15 @@ export function OverviewDashboard({ branchId, timezone, currency, rate, locale, 
       <div className="overviewColumns">
         <section className="overviewPanel">
           <div className="overviewPanelHead"><h2>{t("Recent sales", "ការលក់ថ្មីៗ")}</h2>
-            <button type="button" onClick={() => navigate("sales")}>{t("View all", "មើលទាំងអស់")} →</button></div>
+            <button type="button" className="overviewViewAll" onClick={() => navigate("sales")}>
+              {t("View all", "មើលទាំងអស់")} <span><WorkspaceIcon name="chevronRight" size={15}/></span>
+            </button></div>
           <SaleList rows={data?.recent} locale={locale} empty={t("No recent sales.", "មិនទាន់មានការលក់ទេ។")} onOpen={() => navigate("sales")} />
         </section>
         <section className="overviewPanel overviewActions">
           <h2>{t("Quick actions", "សកម្មភាពរហ័ស")}</h2>
-          <button type="button" onClick={() => navigate("inventory")}>{t("Check stock", "ពិនិត្យស្តុក")} <span>→</span></button>
-          <button type="button" onClick={() => navigate("catalog")}>{t("Manage products", "គ្រប់គ្រងផលិតផល")} <span>→</span></button>
+          <button type="button" onClick={() => navigate("inventory")}>{t("Check stock", "ពិនិត្យស្តុក")} <WorkspaceIcon name="right" size={18}/></button>
+          <button type="button" onClick={() => navigate("catalog")}>{t("Manage products", "គ្រប់គ្រងផលិតផល")} <WorkspaceIcon name="right" size={18}/></button>
         </section>
       </div>
     </>

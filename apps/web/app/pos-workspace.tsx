@@ -17,9 +17,13 @@ import {
 } from "@pos/shared";
 import { validateBranchCode } from "@pos/validation";
 import { getSupabaseBrowserClient } from "../lib/supabase";
+import { usePosRealtime } from "../lib/use-pos-realtime";
 import { InventoryDashboard } from "./inventory-dashboard";
 import { PurchaseOrdersPage } from "./purchase-orders-page";
+import { SettingsHub } from "./settings-hub";
+import { OrderFlowSettingsCard } from "./order-flow-settings-card";
 import { AddProductScreen } from "./add-product-screen";
+import { CatalogBrowser } from "./catalog-browser";
 import {
   TableManagement,
   type DiningTableRow,
@@ -31,10 +35,14 @@ import { isProductCardTheme, PRODUCT_CARD_THEMES, type ProductCardTheme } from "
 import { useProductCardTheme } from "./use-product-card-theme";
 import { SellLayoutSettingsCard } from "./sell-layout-settings-card";
 import { PaymentTypesSettingsCard } from "./payment-types-settings-card";
+import { PrinterRoutingSettingsCard } from "./printer-routing-settings-card";
+import { CashierThemeSettingsCard } from "./cashier-theme-settings-card";
+import { ReceiptPrintSettingsCard } from "./receipt-print-settings-card";
+import { TelegramAlertSettingsCard } from "./telegram-alert-settings-card";
+import { PublicMenuSettingsCard } from "./public-menu-settings-card";
 import { OverviewDashboard } from "./overview-dashboard";
 import { WorkspaceIcon } from "./workspace-icon";
 import {
-  AddonManagerCard,
   SIZE_CODES,
   SizeRecipeEditor,
   createEmptyDraftSizes,
@@ -43,6 +51,7 @@ import {
   type DraftSizesMap,
   type SizeCode,
 } from "./product-editor";
+import { AddonManagerCard } from "./addon-manager-card";
 
 interface ProductSizeRow {
   id: string;
@@ -109,6 +118,7 @@ interface ProductRow {
   cost_amount: number | null;
   track_inventory: boolean;
   is_available: boolean;
+  printer_id?: string | null;
 }
 
 interface InventoryRow {
@@ -176,6 +186,20 @@ interface SaleRow {
   paid_amount: number;
   change_amount: number;
   sold_at: string;
+  sale_payments?: Array<{ method: string }> | null;
+}
+
+function reportDateKey(value: string | Date, timezone: string): string {
+  const date = value instanceof Date ? value : new Date(value);
+  const parts = new Intl.DateTimeFormat("en-CA", { timeZone: timezone, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(date);
+  const part = (type: string) => parts.find(p => p.type === type)?.value ?? "";
+  return `${part("year")}-${part("month")}-${part("day")}`;
+}
+
+function shiftReportDate(date: string, days: number): string {
+  const value = new Date(date + "T12:00:00Z");
+  value.setUTCDate(value.getUTCDate() + days);
+  return value.toISOString().slice(0, 10);
 }
 
 interface CartItem {
@@ -226,7 +250,7 @@ const NAV_ITEMS: ReadonlyArray<{ key: TabKey; en: string; km: string }> = [
   { key: "purchases", en: "Purchase orders", km: "ការបញ្ជាទិញចូល" },
   { key: "customers", en: "Customers", km: "អតិថិជន" },
   { key: "sales", en: "Sales & Reports", km: "របាយការណ៍លក់" },
-  { key: "settings", en: "Branches & Settings", km: "សាខា និងការកំណត់" },
+  { key: "settings", en: "Settings", km: "ការកំណត់" },
 ];
 
 export function PosWorkspace({
@@ -273,6 +297,17 @@ export function PosWorkspace({
   const [inventory, setInventory] = useState<InventoryRow[]>([]);
   const [customers, setCustomers] = useState<CustomerRow[]>([]);
   const [sales, setSales] = useState<SaleRow[]>([]);
+  const [reportSales, setReportSales] = useState<SaleRow[]>([]);
+  const [reportLoading, setReportLoading] = useState(false);
+  const [reportError, setReportError] = useState("");
+  const [reportPeriod, setReportPeriod] = useState("all");
+  const [reportFrom, setReportFrom] = useState("");
+  const [reportTo, setReportTo] = useState("");
+  const [reportMethod, setReportMethod] = useState("all");
+  const [reportSearch, setReportSearch] = useState("");
+  const [editingSale, setEditingSale] = useState<SaleRow | null>(null);
+  const [saleMethod, setSaleMethod] = useState("cash");
+  const [saleReason, setSaleReason] = useState("");
   const [ingredients, setIngredients] = useState<IngredientRow[]>([]);
   const [ingredientStock, setIngredientStock] = useState<IngredientStockRow[]>([]);
   const [recipes, setRecipes] = useState<ProductRecipeRow[]>([]);
@@ -323,6 +358,7 @@ export function PosWorkspace({
   const [prodCost, setProdCost] = useState("");
   const [prodTrackInv, setProdTrackInv] = useState(true);
   const [editingProductId, setEditingProductId] = useState<string | null>(null);
+  const [productFormOpen, setProductFormOpen] = useState(false);
   const [draftRecipeRows, setDraftRecipeRows] = useState<
     Array<{ ingredientId: string; quantity: string }>
   >([]);
@@ -336,6 +372,8 @@ export function PosWorkspace({
   const [diningTables, setDiningTables] = useState<DiningTableRow[]>([]);
 
   // Customer form state
+  const [customerFormOpen, setCustomerFormOpen] = useState(false);
+  const [customerSearch, setCustomerSearch] = useState("");
   const [custName, setCustName] = useState("");
   const [custPhone, setCustPhone] = useState("");
   const [custEmail, setCustEmail] = useState("");
@@ -348,10 +386,10 @@ export function PosWorkspace({
   );
   const [settingsTaxBps, setSettingsTaxBps] = useState(String(business?.tax_rate_bps ?? 0));
   const [productCardTheme, setProductCardTheme] = useProductCardTheme(businessId);
-  const [themeDraft, setThemeDraft] = useState<ProductCardTheme>("pastel");
+  const [productThemeDraft, setProductThemeDraft] = useState<ProductCardTheme>("pastel");
 
   useEffect(() => {
-    setThemeDraft(productCardTheme);
+    setProductThemeDraft(productCardTheme);
   }, [productCardTheme]);
 
   const saveProductCardTheme = async () => {
@@ -359,10 +397,10 @@ export function PosWorkspace({
     if (!client) return;
     setBusy(true); setError(""); setNotice("");
     try {
-      const { data, error } = await client.from("businesses").update({ product_card_theme: themeDraft })
+      const { data, error } = await client.from("businesses").update({ product_card_theme: productThemeDraft })
         .eq("id", businessId).select("product_card_theme").single();
       if (error) throw error;
-      if (!isProductCardTheme(data?.product_card_theme) || data.product_card_theme !== themeDraft) {
+      if (!isProductCardTheme(data?.product_card_theme) || data.product_card_theme !== productThemeDraft) {
         throw new Error("The saved theme could not be verified.");
       }
       setProductCardTheme(data.product_card_theme);
@@ -383,13 +421,42 @@ export function PosWorkspace({
   }, [activeBranchId, branches]);
 
   const activeBranch = branches.find((b) => b.id === activeBranchId) ?? branches[0] ?? null;
+  const reportTimezone = activeBranch?.timezone || "Asia/Phnom_Penh";
+  useEffect(() => {
+    if (tab !== "sales" || !activeBranch?.id) return;
+    let active = true;
+    const fetchReport = async () => {
+      const client = getSupabaseBrowserClient();
+      if (!client) return;
+      setReportLoading(true); setReportError(""); setReportSales([]);
+      try {
+        const result: SaleRow[] = [];
+        const size = 500;
+        for (let offset = 0; ; offset += size) {
+          const { data, error } = await client.from("sales")
+            .select("id,branch_id,receipt_number,status,currency,subtotal_amount,discount_amount,tax_amount,total_amount,paid_amount,change_amount,sold_at,sale_payments(method)")
+            .eq("business_id", businessId).eq("branch_id", activeBranch.id).eq("status", "completed")
+            .order("sold_at", { ascending: false }).order("id", { ascending: false }).range(offset, offset + size - 1);
+          if (error) throw error;
+          const page = (data ?? []) as SaleRow[];
+          result.push(...page);
+          if (!active) return;
+          if (page.length < size) break;
+        }
+        if (active) setReportSales(result);
+      } catch (e) { if (active) setReportError(formatError(e, "Could not load sales report.")); }
+      finally { if (active) setReportLoading(false); }
+    };
+    void fetchReport();
+    return () => { active = false; };
+  }, [tab, businessId, activeBranch?.id, sales]);
 
-  const loadAll = useCallback(async () => {
+  const loadAll = useCallback(async (silent = false) => {
     const supabase = getSupabaseBrowserClient();
     if (!supabase) return;
-    setLoadingData(true);
+    if (!silent) setLoadingData(true);
     try {
-      const [catRes, prodRes, invRes, custRes, saleRes] = await Promise.all([
+      const [catRes, initialProdRes, invRes, custRes, saleRes] = await Promise.all([
         supabase
           .from("categories")
           .select("id, name, name_km, is_active")
@@ -398,7 +465,7 @@ export function PosWorkspace({
         supabase
           .from("products")
           .select(
-            "id, category_id, name, name_km, sku, barcode, image_url, currency, unit_amount, cost_amount, track_inventory, is_available",
+            "id, category_id, name, name_km, sku, barcode, image_url, currency, unit_amount, cost_amount, track_inventory, is_available, printer_id",
           )
           .eq("business_id", businessId)
           .order("name"),
@@ -411,15 +478,23 @@ export function PosWorkspace({
           .select("id, name, phone, email, loyalty_points")
           .eq("business_id", businessId)
           .order("name"),
-        supabase
+        activeBranch ? supabase
           .from("sales")
           .select(
-            "id, branch_id, receipt_number, status, currency, subtotal_amount, discount_amount, tax_amount, total_amount, paid_amount, change_amount, sold_at",
+            "id, branch_id, receipt_number, status, currency, subtotal_amount, discount_amount, tax_amount, total_amount, paid_amount, change_amount, sold_at, sale_payments(method)",
           )
           .eq("business_id", businessId)
+          .eq("branch_id", activeBranch.id)
+          .eq("status", "completed")
           .order("sold_at", { ascending: false })
-          .limit(50),
+          .limit(50) : Promise.resolve({ data: [], error: null }),
       ]);
+
+      const prodRes = initialProdRes.error
+        ? await supabase.from("products")
+          .select("id, category_id, name, name_km, sku, barcode, image_url, currency, unit_amount, cost_amount, track_inventory, is_available")
+          .eq("business_id", businessId).order("name")
+        : initialProdRes;
 
       if (catRes.error) throw catRes.error;
       if (prodRes.error) throw prodRes.error;
@@ -515,9 +590,15 @@ export function PosWorkspace({
     } catch (err) {
       setError(formatError(err, "Failed to load workspace data."));
     } finally {
-      setLoadingData(false);
+      if (!silent) setLoadingData(false);
     }
-  }, [businessId]);
+  }, [businessId, activeBranch]);
+
+  const [liveRevision, setLiveRevision] = useState(0);
+  usePosRealtime(businessId, () => {
+    setLiveRevision(n => n + 1);
+    void loadAll(true);
+  });
 
   useEffect(() => {
     void loadAll();
@@ -1000,6 +1081,7 @@ export function PosWorkspace({
       }
 
       setEditingProductId(null);
+      setProductFormOpen(false);
       setProdName("");
       setProdNameKm("");
       setProdSku("");
@@ -1025,6 +1107,7 @@ export function PosWorkspace({
   };
 
   const handleStartEditProduct = (product: ProductRow) => {
+    setProductFormOpen(true);
     setEditingProductId(product.id);
     setProdName(product.name);
     setProdNameKm(product.name_km ?? "");
@@ -1077,6 +1160,13 @@ export function PosWorkspace({
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  const closeProductForm = () => {
+    setProductFormOpen(false); setEditingProductId(null);
+    setProdName(""); setProdNameKm(""); setProdSku(""); setProdBarcode(""); setProdPhotoUrl("");
+    setProdPrice(""); setProdCost(""); setProdCategoryId(""); setDraftRecipeRows([]);
+    setDraftSizes(createEmptyDraftSizes());
+  };
+
   const handleDeleteProduct = async (product: ProductRow) => {
     if (!window.confirm(`Delete product "${product.name}"?`)) return;
     const supabase = getSupabaseBrowserClient();
@@ -1087,6 +1177,7 @@ export function PosWorkspace({
     try {
       const { error: err } = await supabase.from("products").delete().eq("id", product.id);
       if (err) throw err;
+      if (editingProductId === product.id) setProductFormOpen(false);
       setNotice(`Deleted ${product.name}.`);
       await loadAll();
     } catch (err) {
@@ -1908,6 +1999,63 @@ export function PosWorkspace({
     }
   };
 
+  const todayReport = reportDateKey(new Date(), reportTimezone);
+  const reportStart = reportPeriod === "today" ? todayReport : reportPeriod === "7days" ? shiftReportDate(todayReport, -6)
+    : reportPeriod === "30days" ? shiftReportDate(todayReport, -29) : reportPeriod === "custom" ? reportFrom : "";
+  const reportEnd = reportPeriod === "custom" ? reportTo : reportPeriod === "all" ? "" : todayReport;
+  const filteredReport = reportSales.filter(sale => {
+    const day = reportDateKey(sale.sold_at, reportTimezone);
+    return (!reportStart || day >= reportStart) && (!reportEnd || day <= reportEnd)
+      && (reportMethod === "all" || sale.sale_payments?.some(p => p.method === reportMethod))
+      && sale.receipt_number.toLowerCase().includes(reportSearch.trim().toLowerCase());
+  });
+  const exportPaidSales = () => {
+    if (reportLoading || reportError || !filteredReport.length) return;
+    const escapeCell = (value: string | number) => {
+      let text = String(value);
+      if (typeof value === "string" && (["=", "+", "-", "@", "\t", "\r"].includes(text.charAt(0)))) text = "'" + text;
+      return '"' + text.replace(/"/g, '""') + '"';
+    };
+    const csv = [
+      ["Receipt", "Date", "Time", "Status", "Payment method", "Currency", "Total", "Paid", "Change"],
+      ...filteredReport.map(row => {
+        const date = new Date(row.sold_at);
+        return [row.receipt_number, reportDateKey(date, reportTimezone),
+          date.toLocaleTimeString("en-GB", { timeZone: reportTimezone }), "Paid",
+          row.sale_payments?.map(p => p.method).join(" / ") ?? "", row.currency,
+          Number(row.total_amount), Number(row.paid_amount), Number(row.change_amount)];
+      }),
+    ].map(row => row.map(escapeCell).join(",")).join("\r\n");
+    const url = URL.createObjectURL(new Blob([String.fromCharCode(0xfeff), csv], { type: "text/csv;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url; link.download = `paid-sales-${todayReport}.csv`;
+    document.body.appendChild(link); link.click(); link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setNotice("Sales report downloaded.");
+  };
+
+  const handleEditSale = async (event: FormEvent) => {
+    event.preventDefault();
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase || !editingSale || !saleReason.trim() || busy) return;
+    setBusy(true); setError(""); setNotice("");
+    try {
+      const { data, error } = await supabase.rpc("change_sale_payment_method", {
+        p_sale_id: editingSale.id, p_new_method: saleMethod, p_reason: saleReason.trim(),
+        p_owner_pin: "", p_staff_id: null,
+      });
+      if (error) {
+        if (error.code === "PGRST202") throw new Error("Bill editing needs the database function. Run migration 0017_restore_bill_edit.sql in Supabase SQL Editor.");
+        throw error;
+      }
+      const result = data as { ok?: boolean; error?: string };
+      if (!result?.ok) throw new Error(result?.error ?? "Could not update bill.");
+      setEditingSale(null); setSaleReason(""); setNotice("Bill payment updated.");
+      await loadAll(true);
+    } catch (err) { setError(formatError(err, "Could not update bill.")); }
+    finally { setBusy(false); }
+  };
+
   const handleCreateCustomer = async (event: FormEvent) => {
     event.preventDefault();
     setError("");
@@ -1926,7 +2074,7 @@ export function PosWorkspace({
       setCustName("");
       setCustPhone("");
       setCustEmail("");
-      setNotice("Customer added.");
+      setCustomerFormOpen(false);
       await loadAll();
     } catch (err) {
       setError(formatError(err, "Could not add customer."));
@@ -2042,20 +2190,6 @@ export function PosWorkspace({
           >
             Open Cashier POS ↗
           </Link>
-          <div className="fieldRow" style={{ marginBottom: 10 }}>
-            <label htmlFor="branchSelect">Active Branch</label>
-            <select
-              id="branchSelect"
-              value={activeBranch?.id ?? ""}
-              onChange={(event) => setActiveBranchId(event.target.value)}
-            >
-              {branches.map((branch) => (
-                <option key={branch.id} value={branch.id}>
-                  {branch.name} ({branch.code})
-                </option>
-              ))}
-            </select>
-          </div>
           <p className="sidebarUser">{session.user.email}</p>
           <button type="button" className="secondaryBtn" style={{ width: "100%" }} onClick={onSignOut}>
             Sign Out
@@ -2068,7 +2202,6 @@ export function PosWorkspace({
           <div>
             <h1>{NAV_ITEMS.find((n) => n.key === tab)?.[locale]}</h1>
             <p className="subtitle">
-              {activeBranch ? `${activeBranch.name} · ` : ""}
               {currency} · 1 USD = {exchangeRate} KHR
             </p>
           </div>
@@ -2086,13 +2219,6 @@ export function PosWorkspace({
             </div>
           </div>
         </header>
-
-        <div className="mobileBranchControl">
-          <label htmlFor="mobileBranchSelect">{locale === "km" ? "សាខា" : "Branch"}</label>
-          <select id="mobileBranchSelect" value={activeBranch?.id ?? ""} onChange={(event) => setActiveBranchId(event.target.value)}>
-            {branches.map((branch) => <option key={branch.id} value={branch.id}>{branch.name} ({branch.code})</option>)}
-          </select>
-        </div>
 
         {error && <p className="alert error">{error}</p>}
         {notice && <p className="alert ok">{notice}</p>}
@@ -2112,12 +2238,12 @@ export function PosWorkspace({
         )}
 
         {tab === "orders" && activeBranch && (
-          <AdminOrders key={activeBranch.id} branchId={activeBranch.id} locale={locale}/>
+          <AdminOrders key={activeBranch.id} branchId={activeBranch.id} locale={locale} revision={liveRevision}/>
         )}
 
         {tab === "tables" && (
           <TableManagement
-            branchName={activeBranch?.name ?? "Branch"}
+            branchName={business?.name ?? "Hang Kafe"}
             tables={diningTables.filter((t) => !activeBranch || t.branch_id === activeBranch.id)}
             schemaReady={tablesSchemaReady}
             busy={busy}
@@ -2129,180 +2255,54 @@ export function PosWorkspace({
         )}
 
         {tab === "catalog" && (
-          <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
-            {canManageCatalog && (
-              <AddProductScreen
-                isEditing={Boolean(editingProductId)}
-                prodName={prodName}
-                setProdName={setProdName}
-                prodNameKm={prodNameKm}
-                setProdNameKm={setProdNameKm}
-                prodCategoryId={prodCategoryId}
-                setProdCategoryId={setProdCategoryId}
-                categories={categories}
-                onCreateCategory={createCategoryInline}
-                sizes={draftSizes}
-                setSizes={setDraftSizes}
-                ingredients={ingredients}
-                onQuickCreateIngredient={quickCreateIngredientInline}
-                addonRows={addonRows}
-                addonsSchemaReady={addonsSchemaReady}
-                onToggleAddon={(id, enabled) => updateAddonDirect(id, { is_enabled: enabled })}
-                onUpdateAddonPrice={(id, extraAmount) =>
-                  updateAddonDirect(id, { extra_amount: extraAmount })
-                }
-                onCreateAddon={createAddonDirect}
-                prodSku={prodSku}
-                setProdSku={setProdSku}
-                prodBarcode={prodBarcode}
-                setProdBarcode={setProdBarcode}
-                prodPhotoUrl={prodPhotoUrl}
-                setProdPhotoUrl={setProdPhotoUrl}
-                busy={busy}
-                onCancel={() => {
-                  setEditingProductId(null);
-                  setProdName("");
-                  setProdNameKm("");
-                  setProdSku("");
-                  setProdBarcode("");
-                  setProdPhotoUrl("");
-                  setProdPrice("");
-                  setProdCost("");
-                  setDraftRecipeRows([]);
-                  setDraftSizes(createEmptyDraftSizes());
-                }}
-                onSubmit={handleCreateProduct}
-              />
-            )}
-
-            <div className="card">
-              <h2>Products ({products.length})</h2>
-              <div className="tableWrap">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Name</th>
-                      <th>SKU / Barcode</th>
-                      <th>Price</th>
-                      <th>Ingredients (Recipe)</th>
-                      <th>Status</th>
-                      {canManageCatalog && <th>Action</th>}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {products.map((product) => {
-                      const productRecipes = recipes.filter((r) => r.product_id === product.id);
-                      return (
-                        <tr key={product.id}>
-                          <td>
-                            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                              {product.image_url ? (
-                                <img
-                                  src={product.image_url}
-                                  alt={product.name}
-                                  style={{
-                                    width: 40,
-                                    height: 40,
-                                    borderRadius: 10,
-                                    objectFit: "cover",
-                                    border: "1px solid var(--border)",
-                                    flexShrink: 0,
-                                  }}
-                                />
-                              ) : null}
-                              <div>
-                                <strong>{product.name}</strong>
-                                {product.name_km && <div className="productMeta">{product.name_km}</div>}
-                              </div>
-                            </div>
-                          </td>
-                          <td>{product.sku ?? product.barcode ?? "—"}</td>
-                          <td>
-                            {(() => {
-                              const pSizes = productSizes
-                                .filter((ps) => ps.product_id === product.id && ps.is_active)
-                                .sort(
-                                  (a, b) =>
-                                    SIZE_CODES.indexOf(a.size_code) -
-                                    SIZE_CODES.indexOf(b.size_code),
-                                );
-                              if (pSizes.length === 0) {
-                                return formatMoney(product.unit_amount, product.currency, locale);
-                              }
-                              return (
-                                <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-                                  {pSizes.map((s) => (
-                                    <span key={s.id} className="badge ok">
-                                      {s.size_code}:{" "}
-                                      {formatMoney(s.unit_amount, product.currency, locale)}
-                                    </span>
-                                  ))}
-                                </div>
-                              );
-                            })()}
-                          </td>
-                          <td>
-                            {productRecipes.length === 0 ? (
-                              <button
-                                type="button"
-                                className="linkBtn"
-                                onClick={() => {
-                                  setRecipeProductId(product.id);
-                                  setTab("inventory");
-                                }}
-                              >
-                                + Link ingredient
-                              </button>
-                            ) : (
-                              <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-                                {productRecipes.map((r) => {
-                                  const ing = ingredientById.get(r.ingredient_id);
-                                  return (
-                                    <span key={r.id} className="badge">
-                                      {ing?.name ?? "Ingredient"} · {Number(r.quantity_required)}{" "}
-                                      {ing?.unit ?? ""}
-                                    </span>
-                                  );
-                                })}
-                              </div>
-                            )}
-                          </td>
-                          <td>
-                            <span className={`badge ${product.is_available ? "ok" : ""}`}>
-                              {product.is_available ? "Available" : "Hidden"}
-                            </span>
-                          </td>
-                          {canManageCatalog && (
-                            <td>
-                              <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-                                <button
-                                  type="button"
-                                  className="miniBtn"
-                                  disabled={busy}
-                                  onClick={() => handleStartEditProduct(product)}
-                                >
-                                  Edit
-                                </button>
-                                <button
-                                  type="button"
-                                  className="miniBtn danger"
-                                  disabled={busy}
-                                  onClick={() => void handleDeleteProduct(product)}
-                                >
-                                  Delete
-                                </button>
-                              </div>
-                            </td>
-                          )}
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-            {canManageCatalog && (
-              <AddonManagerCard
+          <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+            {canManageCatalog && productFormOpen && (() => {
+              const editingProduct = editingProductId ? products.find(p => p.id === editingProductId) : undefined;
+              return (
+                <AddProductScreen
+                  locale={locale}
+                  isEditing={Boolean(editingProductId)}
+                  isAvailable={editingProduct?.is_available}
+                  onToggleAvailable={editingProduct ? () => void handleToggleProduct(editingProduct) : undefined}
+                  onDelete={editingProduct ? () => void handleDeleteProduct(editingProduct) : undefined}
+                  prodName={prodName}
+                  setProdName={setProdName}
+                  prodNameKm={prodNameKm}
+                  setProdNameKm={setProdNameKm}
+                  prodCategoryId={prodCategoryId}
+                  setProdCategoryId={setProdCategoryId}
+                  categories={categories}
+                  onCreateCategory={createCategoryInline}
+                  sizes={draftSizes}
+                  setSizes={setDraftSizes}
+                  ingredients={ingredients}
+                  onQuickCreateIngredient={quickCreateIngredientInline}
+                  addonRows={addonRows}
+                  addonsSchemaReady={addonsSchemaReady}
+                  onToggleAddon={(id, enabled) => updateAddonDirect(id, { is_enabled: enabled })}
+                  onUpdateAddonPrice={(id, extraAmount) =>
+                    updateAddonDirect(id, { extra_amount: extraAmount })
+                  }
+                  onCreateAddon={createAddonDirect}
+                  prodSku={prodSku}
+                  setProdSku={setProdSku}
+                  prodBarcode={prodBarcode}
+                  setProdBarcode={setProdBarcode}
+                  prodPhotoUrl={prodPhotoUrl}
+                  setProdPhotoUrl={setProdPhotoUrl}
+                  busy={busy}
+                  onCancel={closeProductForm}
+                  onSubmit={handleCreateProduct}
+                />
+              );
+            })()}
+            {!productFormOpen && <CatalogBrowser products={products} categories={categories}
+              ingredients={ingredients} stock={ingStockById} locale={locale} canEdit={canManageCatalog}
+              businessId={businessId} branchId={activeBranch?.id ?? ""} onChanged={() => loadAll(true)}
+              onAdd={() => { closeProductForm(); setProductFormOpen(true); }}
+              onEdit={p => { const product = products.find(item => item.id === p.id); if (product) handleStartEditProduct(product); }}
+              onInventory={() => setTab("inventory")} addonCount={addonRows.length}
+              addonsPanel={canManageCatalog ? <AddonManagerCard
                 currency={currency}
                 rows={addonRows}
                 schemaReady={addonsSchemaReady}
@@ -2311,18 +2311,18 @@ export function PosWorkspace({
                 onUpdate={updateAddonDirect}
                 onDelete={deleteAddonDirect}
                 onSeedDefaults={seedDefaultAddons}
-              />
-            )}
+              /> : <p>Only catalog managers can edit add-ons.</p>} />}
           </div>
         )}
 
         {tab === "purchases" && (canAdjustInventory && activeBranch ? (
           <PurchaseOrdersPage key={activeBranch.id} businessId={businessId} branchId={activeBranch.id}
-            products={products} ingredients={ingredients} stockMap={ingStockById} onChanged={loadAll} />
+            products={products} ingredients={ingredients} stockMap={ingStockById} onChanged={loadAll} revision={liveRevision}
+            locale={locale} exchangeRate={business?.exchange_rate_khr_per_usd ?? 4100} />
         ) : <p>Purchase orders are available to staff with inventory access.</p>)}
 
         {tab === "inventory" && (
-          <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
             {!ingredientSchemaReady ? (
               <div className="alert warn">
                 <strong>Ingredient Deduction SQL setup required:</strong> Run{" "}
@@ -2332,7 +2332,8 @@ export function PosWorkspace({
               </div>
             ) : (
               <InventoryDashboard
-                branchName={activeBranch?.name ?? "Branch"}
+                locale={locale}
+                branchName={business?.name ?? "Hang Kafe"}
                 businessId={businessId}
                 branchId={activeBranch?.id ?? ""}
                 onPurchaseChanged={loadAll}
@@ -2353,7 +2354,7 @@ export function PosWorkspace({
             )}
 
             {products.some(product => product.track_inventory) && <div className="card">
-              <h2>Direct Product Stock — {activeBranch?.name}</h2>
+              <h2>Direct Product Stock</h2>
               <div className="tableWrap">
                 <table>
                   <thead>
@@ -2409,12 +2410,34 @@ export function PosWorkspace({
         )}
 
         {tab === "customers" && (
-          <div className="grid">
-            {canSell && (
-              <form className="card" onSubmit={handleCreateCustomer}>
-                <h2>Add Customer</h2>
+          <section className="customerDirectory">
+            <div className="customerToolbar">
+              <h2>{locale === "km" ? "អតិថិជន" : "Customers"} ({customers.length})</h2>
+              <input type="search" className="customerSearch" value={customerSearch}
+                onChange={e => setCustomerSearch(e.target.value)}
+                placeholder={locale === "km" ? "ស្វែងរក…" : "Search customers…"}
+                aria-label={locale === "km" ? "ស្វែងរកអតិថិជន" : "Search customers"}/>
+              {canSell && <button type="button" className="primaryBtn customerAddBtn" onClick={() => setCustomerFormOpen(true)}>
+                {locale === "km" ? "+ បន្ថែម" : "+ Add new"}</button>}
+            </div>
+            <div className="customerList">
+              {customers.filter(c => `${c.name} ${c.phone ?? ""} ${c.email ?? ""}`.toLowerCase().includes(customerSearch.trim().toLowerCase())).map(customer =>
+                <article className="customerListRow" key={customer.id}>
+                  <span className="overviewReceiptIcon"><WorkspaceIcon name="profile" size={21}/></span>
+                  <div><strong>{customer.name}</strong><small>{[customer.phone, customer.email].filter(Boolean).join(" · ") || "—"}</small></div>
+                  <span className="customerPoints">{customer.loyalty_points ?? 0} pts</span>
+                </article>)}
+              {!customers.filter(c => `${c.name} ${c.phone ?? ""} ${c.email ?? ""}`.toLowerCase().includes(customerSearch.trim().toLowerCase())).length &&
+                <p className="subtitle">{locale === "km" ? "មិនមានអតិថិជនទេ។" : "No customers found."}</p>}
+            </div>
+            {customerFormOpen && canSell && <div className="poBackdrop" onClick={() => setCustomerFormOpen(false)}>
+              <form className="catalogDetail" role="dialog" aria-modal="true" aria-label="Add customer"
+                onClick={e => e.stopPropagation()} onSubmit={handleCreateCustomer}
+                onKeyDown={e => { if (e.key === "Escape") setCustomerFormOpen(false); }}>
+                <div className="poEditorHeading"><h2>{locale === "km" ? "បន្ថែមអតិថិជន" : "Add customer"}</h2>
+                  <button type="button" className="poClose" onClick={() => setCustomerFormOpen(false)}>×</button></div>
                 <div className="fieldRow">
-                  <label htmlFor="custName">Name</label>
+                  <label htmlFor="custName">{locale === "km" ? "ឈ្មោះ" : "Name"}</label>
                   <input
                     id="custName"
                     required
@@ -2423,7 +2446,7 @@ export function PosWorkspace({
                   />
                 </div>
                 <div className="fieldRow">
-                  <label htmlFor="custPhone">Phone</label>
+                  <label htmlFor="custPhone">{locale === "km" ? "ទូរស័ព្ទ" : "Phone"}</label>
                   <input
                     id="custPhone"
                     value={custPhone}
@@ -2440,209 +2463,166 @@ export function PosWorkspace({
                   />
                 </div>
                 <button type="submit" className="primaryBtn" disabled={busy}>
-                  Save Customer
+                  {locale === "km" ? "រក្សាទុក" : "Save customer"}
                 </button>
               </form>
-            )}
-            <div className="card">
-              <h2>Customers ({customers.length})</h2>
-              {customers.length === 0 ? (
-                <p className="subtitle">No customers added yet.</p>
-              ) : (
-                customers.map((customer) => (
-                  <div key={customer.id} className="metricRow">
-                    <span>
-                      <strong>{customer.name}</strong>
-                      {customer.phone && <span className="productMeta"> · {customer.phone}</span>}
-                    </span>
-                    <span className="badge">{customer.loyalty_points} pts</span>
-                  </div>
-                ))
-              )}
-            </div>
-          </div>
+            </div>}
+          </section>
         )}
 
         {tab === "sales" && (
-          <div className="card">
-            <h2>Sales History ({sales.length})</h2>
-            <p className="subtitle" style={{ marginBottom: 12 }}>
-              Owners &amp; managers can change the payment type on any closed bill directly here.
-            </p>
+          <section className="customerDirectory">
+            <div className="addonManagerHead">
+              <h2>{locale === "km" ? "ការលក់ដែលបានបង់" : "Paid sales"} ({filteredReport.length})</h2>
+              <button type="button" className="primaryBtn" disabled={reportLoading || !!reportError || !filteredReport.length} onClick={exportPaidSales}>
+                <WorkspaceIcon name="receipt" size={18}/> {locale === "km" ? "ទាញយករបាយការណ៍ CSV" : "Export CSV"}
+              </button>
+            </div>
+            <div className="reportFilters">
+              <label className="fieldRow">{locale === "km" ? "ស្វែងរកវិក្កយបត្រ" : "Search receipt"}
+                <input type="search" value={reportSearch} onChange={e => setReportSearch(e.target.value)} placeholder="Receipt number"/></label>
+              <label className="fieldRow">{locale === "km" ? "រយៈពេល" : "Date range"}
+                <select value={reportPeriod} onChange={e => setReportPeriod(e.target.value)}>
+                  <option value="all">{locale === "km" ? "ទាំងអស់" : "All time"}</option>
+                  <option value="today">{locale === "km" ? "ថ្ងៃនេះ" : "Today"}</option>
+                  <option value="7days">{locale === "km" ? "៧ ថ្ងៃចុងក្រោយ" : "Last 7 days"}</option>
+                  <option value="30days">{locale === "km" ? "៣០ ថ្ងៃចុងក្រោយ" : "Last 30 days"}</option>
+                  <option value="custom">{locale === "km" ? "ជ្រើសរើសថ្ងៃ" : "Custom dates"}</option>
+                </select></label>
+              {reportPeriod === "custom" && <>
+                <label className="fieldRow">{locale === "km" ? "ពីថ្ងៃ" : "From"}<input type="date" value={reportFrom}
+                  max={reportTo || undefined} onChange={e => setReportFrom(e.target.value)}/></label>
+                <label className="fieldRow">{locale === "km" ? "ដល់ថ្ងៃ" : "To"}<input type="date" value={reportTo}
+                  min={reportFrom || undefined} onChange={e => setReportTo(e.target.value)}/></label>
+              </>}
+              <label className="fieldRow">{locale === "km" ? "វិធីបង់ប្រាក់" : "Payment method"}
+                <select value={reportMethod} onChange={e => setReportMethod(e.target.value)}>
+                  <option value="all">{locale === "km" ? "ទាំងអស់" : "All methods"}</option>
+                  <option value="cash">Cash</option><option value="khqr">KHQR</option><option value="card">Card</option>
+                  <option value="bank_transfer">Bank transfer</option><option value="store_credit">Store credit</option>
+                </select></label>
+              <button type="button" className="secondaryBtn" onClick={() => {
+                setReportPeriod("all"); setReportFrom(""); setReportTo(""); setReportMethod("all"); setReportSearch("");
+              }}>{locale === "km" ? "សម្អាតតម្រង" : "Clear filters"}</button>
+            </div>
+            {reportLoading && <p role="status">Loading sales…</p>}
+            {reportError && <p role="alert">{reportError}</p>}
+            {!reportLoading && !reportError && !filteredReport.length && <p className="subtitle">{locale === "km" ? "មិនមានការលក់ទេ។" : "No matching paid sales."}</p>}
             <div className="tableWrap">
               <table>
-                <thead>
-                  <tr>
-                    <th>Receipt</th>
-                    <th>Date</th>
-                    <th>Status</th>
-                    <th>Total</th>
-                    <th>Paid</th>
-                    <th>Change</th>
-                    {canManageCatalog && <th>Change Payment</th>}
-                  </tr>
-                </thead>
-                <tbody>
-                  {sales.map((sale) => (
-                    <tr key={sale.id}>
-                      <td>
-                        <strong>{sale.receipt_number}</strong>
-                      </td>
-                      <td>{new Date(sale.sold_at).toLocaleString()}</td>
-                      <td>
-                        <span className="badge ok">{sale.status}</span>
-                      </td>
-                      <td>{formatMoney(Number(sale.total_amount), sale.currency, locale)}</td>
-                      <td>{formatMoney(Number(sale.paid_amount), sale.currency, locale)}</td>
-                      <td>{formatMoney(Number(sale.change_amount), sale.currency, locale)}</td>
-                      {canManageCatalog && (
-                        <td>
-                          <select
-                            aria-label={`Change payment for ${sale.receipt_number}`}
-                            defaultValue=""
-                            onChange={async (e) => {
-                              const nextMethod = e.target.value;
-                              if (!nextMethod) return;
-                              const supabase = getSupabaseBrowserClient();
-                              if (!supabase) return;
-                              const { data, error: err } = await supabase.rpc(
-                                "change_sale_payment_method",
-                                {
-                                  p_sale_id: sale.id,
-                                  p_new_method: nextMethod,
-                                  p_reason: "Changed from Admin Sales",
-                                },
-                              );
-                              if (err || !(data as { ok?: boolean })?.ok) {
-                                setError(
-                                  err?.message ??
-                                    (data as { error?: string })?.error ??
-                                    "Could not change payment type.",
-                                );
-                              } else {
-                                setNotice(
-                                  `Bill ${sale.receipt_number} changed to ${nextMethod.toUpperCase()}.`,
-                                );
-                                await loadAll();
-                              }
-                              e.target.value = "";
-                            }}
-                            style={{ minHeight: 34, padding: "0 8px", borderRadius: 10 }}
-                          >
-                            <option value="">Change…</option>
-                            <option value="cash">Cash</option>
-                            <option value="khqr">KHQR</option>
-                            <option value="card">Card</option>
-                            <option value="bank_transfer">Bank Transfer</option>
-                            <option value="store_credit">Store Credit</option>
-                          </select>
-                        </td>
-                      )}
-                    </tr>
-                  ))}
-                </tbody>
+                <thead><tr>
+                  <th>{locale === "km" ? "វិក្កយបត្រ" : "Receipt"}</th>
+                  <th>{locale === "km" ? "កាលបរិច្ឆេទ" : "Date"}</th>
+                  <th>{locale === "km" ? "ម៉ោង" : "Time"}</th>
+                  <th>{locale === "km" ? "ស្ថានភាព" : "Status"}</th>
+                  <th>{locale === "km" ? "សរុប" : "Total"}</th>
+                  {canManageCatalog && <th>{locale === "km" ? "កែប្រែ" : "Action"}</th>}
+                </tr></thead>
+                <tbody>{filteredReport.map(sale => <tr key={sale.id}>
+                  <td><strong>{sale.receipt_number}</strong></td>
+                  <td>{new Date(sale.sold_at).toLocaleDateString(locale === "km" ? "km-KH" : "en-GB", { timeZone: reportTimezone })}</td>
+                  <td>{new Date(sale.sold_at).toLocaleTimeString(locale === "km" ? "km-KH" : "en-US", { timeZone: reportTimezone, hour: "2-digit", minute: "2-digit" })}</td>
+                  <td><span className="badge ok">{locale === "km" ? "បានបង់" : "Paid"}</span></td>
+                  <td>{formatMoney(Number(sale.total_amount), sale.currency, locale)}</td>
+                  {canManageCatalog && <td><button type="button" className="miniBtn" onClick={() => {
+                    setEditingSale(sale); setSaleMethod(sale.sale_payments?.[0]?.method ?? "cash"); setSaleReason(""); setError("");
+                  }}>{locale === "km" ? "កែវិក្កយបត្រ" : "Edit bill"}</button></td>}
+                </tr>)}</tbody>
               </table>
             </div>
-          </div>
+            {editingSale && canManageCatalog && <div className="poBackdrop" onClick={() => !busy && setEditingSale(null)}>
+              <form className="catalogDetail" role="dialog" aria-modal="true" aria-label="Edit bill payment"
+                onClick={e => e.stopPropagation()} onSubmit={handleEditSale}
+                onKeyDown={e => { if (e.key === "Escape" && !busy) setEditingSale(null); }}>
+                <div className="poEditorHeading"><h2>{locale === "km" ? "កែវិក្កយបត្រ" : "Edit bill"}</h2>
+                  <button type="button" className="poClose" disabled={busy} onClick={() => setEditingSale(null)}>×</button></div>
+                <strong>{editingSale.receipt_number}</strong>
+                <p>{locale === "km" ? "កែវិធីបង់ប្រាក់" : "Change payment method"}</p>
+                <label className="fieldRow">{locale === "km" ? "វិធីបង់ប្រាក់" : "Payment method"}
+                  <select value={saleMethod} onChange={e => setSaleMethod(e.target.value)}>
+                    <option value="cash">Cash</option><option value="khqr">KHQR</option><option value="card">Card</option>
+                    <option value="bank_transfer">Bank transfer</option><option value="store_credit">Store credit</option>
+                  </select>
+                </label>
+                <label className="fieldRow">{locale === "km" ? "មូលហេតុ" : "Reason for change"}
+                  <input required value={saleReason} onChange={e => setSaleReason(e.target.value)}/>
+                </label>
+                <button className="primaryBtn" type="submit" disabled={busy || !saleReason.trim()}>
+                  {locale === "km" ? "រក្សាទុក" : "Save changes"}</button>
+              </form>
+            </div>}
+          </section>
         )}
 
         {tab === "settings" && (
-          <div className="grid">
-            <div className="card">
-              <h2>Branches ({branches.length})</h2>
-              {branches.map((branch) => (
-                <div key={branch.id} className="metricRow">
-                  <span>
-                    <strong>{branch.name}</strong> <span className="badge">{branch.code}</span>
-                  </span>
-                  <span>{branch.timezone}</span>
-                </div>
-              ))}
-              {canManageCatalog && (
-                <form onSubmit={handleAddBranch} style={{ marginTop: 18 }}>
-                  <div className="twoCol">
-                    <div className="fieldRow">
-                      <label htmlFor="newBranchName">New Branch Name</label>
-                      <input
-                        id="newBranchName"
-                        value={newBranchName}
-                        placeholder="Siem Reap"
-                        onChange={(event) => setNewBranchName(event.target.value)}
-                      />
-                    </div>
-                    <div className="fieldRow">
-                      <label htmlFor="newBranchCode">Code</label>
-                      <input
-                        id="newBranchCode"
-                        maxLength={6}
-                        value={newBranchCode}
-                        placeholder="SR01"
-                        onChange={(event) => setNewBranchCode(event.target.value.toUpperCase())}
-                      />
-                    </div>
-                  </div>
-                  <button type="submit" className="secondaryBtn" disabled={busy}>
-                    Add Branch
-                  </button>
-                </form>
-              )}
-            </div>
-
-            {membership.role === "owner" && (
-              <SellLayoutSettingsCard businessId={businessId} onNotice={setNotice} onError={setError}/>
-            )}
-            {membership.role === "owner" && (
-              <section className="card">
-                <h2>Product card theme</h2>
-                <div className="productThemeChoices">
-                  {PRODUCT_CARD_THEMES.map(theme => <label key={theme} className={themeDraft === theme ? "selected" : ""}>
-                    <input type="radio" name="productCardTheme" checked={themeDraft === theme}
-                      onChange={() => setThemeDraft(theme)}/>
-                    <span className={`productThemePreview ${theme}`} aria-hidden="true"><i/><b/><b/></span>
-                    {theme === "pastel" ? "Soft pastel" : theme === "classic" ? "Classic white" : "Compact list"}
-                  </label>)}
-                </div>
-                <button type="button" className="primaryBtn" disabled={busy || themeDraft === productCardTheme}
-                  onClick={() => void saveProductCardTheme()}>Save card theme</button>
-              </section>
-            )}
-            {membership.role === "owner" && (
-              <form className="card" onSubmit={handleUpdateSettings}>
-                <h2>Business Settings</h2>
-                <div className="fieldRow">
-                  <label htmlFor="settingsRate">Exchange Rate (KHR per 1 USD)</label>
-                  <input
-                    id="settingsRate"
-                    type="number"
-                    min={100}
-                    value={settingsRate}
-                    onChange={(event) => setSettingsRate(event.target.value)}
-                  />
-                </div>
-                <div className="fieldRow">
-                  <label htmlFor="settingsTaxBps">Tax Rate (basis points, 1000 = 10%)</label>
-                  <input
-                    id="settingsTaxBps"
-                    type="number"
-                    min={0}
-                    max={10000}
-                    value={settingsTaxBps}
-                    onChange={(event) => setSettingsTaxBps(event.target.value)}
-                  />
-                </div>
-                <button type="submit" className="primaryBtn" disabled={busy}>
-                  Save Settings
-                </button>
-              </form>
-            )}
-            {canManageCatalog && (
-              <PaymentTypesSettingsCard
-                businessId={businessId}
-                onNotice={setNotice}
-                onError={setError}
-              />
-            )}
-          </div>
+          <SettingsHub
+            locale={locale}
+            isOwner={membership.role === "owner"}
+            canManageCatalog={canManageCatalog}
+            busy={busy}
+            settingsRate={settingsRate}
+            setSettingsRate={setSettingsRate}
+            settingsTaxBps={settingsTaxBps}
+            setSettingsTaxBps={setSettingsTaxBps}
+            onSaveBusinessSettings={handleUpdateSettings}
+            productCardTheme={productCardTheme}
+            productThemeDraft={productThemeDraft}
+            setProductThemeDraft={setProductThemeDraft}
+            onSaveProductCardTheme={saveProductCardTheme}
+            publicMenuCard={
+              membership.role === "owner" && business?.slug ? (
+                <PublicMenuSettingsCard
+                  businessId={businessId}
+                  slug={business.slug}
+                  branches={branches}
+                  branchId={activeBranchId}
+                  onError={setError}
+                  onNotice={setNotice}
+                  onSaved={onBusinessUpdated}
+                />
+              ) : undefined
+            }
+            sellLayoutCard={
+              membership.role === "owner" ? (
+                <SellLayoutSettingsCard businessId={businessId} onNotice={setNotice} onError={setError} />
+              ) : undefined
+            }
+            cashierThemeCard={
+              membership.role === "owner" ? (
+                <CashierThemeSettingsCard businessId={businessId} onError={setError} onNotice={setNotice} />
+              ) : undefined
+            }
+            printerRoutingCard={
+              membership.role === "owner" ? (
+                <PrinterRoutingSettingsCard
+                  businessId={businessId}
+                  products={products}
+                  onChanged={() => void loadAll(true)}
+                  onError={setError}
+                />
+              ) : undefined
+            }
+            receiptPrintCard={
+              membership.role === "owner" ? (
+                <ReceiptPrintSettingsCard businessId={businessId} onNotice={setNotice} />
+              ) : undefined
+            }
+            orderFlowCard={
+              membership.role === "owner" ? (
+                <OrderFlowSettingsCard businessId={businessId} locale={locale} onNotice={setNotice} onError={setError} />
+              ) : undefined
+            }
+            telegramAlertCard={
+              membership.role === "owner" ? (
+                <TelegramAlertSettingsCard businessId={businessId} locale={locale} onError={setError} onNotice={setNotice} />
+              ) : undefined
+            }
+            paymentTypesCard={
+              canManageCatalog ? (
+                <PaymentTypesSettingsCard businessId={businessId} onNotice={setNotice} onError={setError} />
+              ) : undefined
+            }
+          />
         )}
       </section>
       <nav className="workspaceBottomNav" aria-label={locale === "km" ? "ម៉ឺនុយមេ" : "Main menu"}>
@@ -2672,10 +2652,10 @@ export function PosWorkspace({
           {NAV_ITEMS.filter((item) => !["overview", "orders", "inventory", "catalog"].includes(item.key)).map((item) => (
             <button type="button" key={item.key} onClick={() => {
               setTab(item.key); setMoreOpen(false); setError(""); setNotice("");
-            }}>{item[locale]} <span>→</span></button>
+              }}>{item[locale]} <WorkspaceIcon name="right" size={17}/></button>
           ))}
-          <Link href="/cashier">{locale === "km" ? "បើក Cashier POS" : "Open Cashier POS"} →</Link>
-          <Link href="/foundation">{locale === "km" ? "ម៉ាស៊ីនគិតលេខ" : "Calculator"} →</Link>
+            <Link href="/cashier">{locale === "km" ? "បើក Cashier POS" : "Open Cashier POS"} <WorkspaceIcon name="right" size={17}/></Link>
+            <Link href="/foundation">{locale === "km" ? "ម៉ាស៊ីនគិតលេខ" : "Calculator"} <WorkspaceIcon name="right" size={17}/></Link>
           <button type="button" onClick={() => { setMoreOpen(false); onSignOut(); }}>{locale === "km" ? "ចាកចេញ" : "Sign out"}</button>
         </section>
       </div>}

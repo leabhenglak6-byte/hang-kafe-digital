@@ -1,11 +1,13 @@
 "use client";
 
 import { useMemo, useRef, useState, type FormEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { WorkspaceIcon } from "./workspace-icon";
 
 export type TableShape = "round" | "square" | "rect";
 export type TableStatus = "free" | "occupied" | "reserved" | "cleaning";
 
 export interface DiningTableRow {
+  occupied_since?: string | null;
   layout_width?: number | null;
   layout_height?: number | null;
   current_sale_id?: string | null;
@@ -171,6 +173,7 @@ export function TableManagement({
   onSeedSampleTables: () => Promise<void>;
 }) {
   const [selectedGroup, setSelectedGroup] = useState<string>("all");
+  const [statusFilter, setStatusFilter] = useState<TableStatus | null>(null);
   const [viewMode, setViewMode] = useState<"map" | "list">("map");
   const [editLayout, setEditLayout] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -209,6 +212,10 @@ export function TableManagement({
     for (const t of visibleTables) c[t.status] += 1;
     return c;
   }, [visibleTables]);
+  const planTables = useMemo(
+    () => !statusFilter || editLayout ? visibleTables : visibleTables.filter(t => t.status === statusFilter),
+    [visibleTables, statusFilter, editLayout],
+  );
 
   const selectedTable = tables.find((t) => t.id === selectedId) ?? null;
 
@@ -285,14 +292,17 @@ export function TableManagement({
         {(["free", "occupied", "reserved", "cleaning"] as const).map((status) => {
           const meta = STATUS_META[status];
           return (
-            <div
+            <button
+              type="button"
               key={status}
-              className="tmSumCard"
-              style={{ background: meta.bg, color: meta.color }}
+              className={`overviewMetric tmMetric ${({ free: "mint", occupied: "peach", reserved: "lavender", cleaning: "butter" })[status]}`}
+              aria-pressed={statusFilter === status}
+              onClick={() => { setStatusFilter(current => current === status ? null : status); setSelectedId(null); }}
             >
-              <span>{meta.label}</span>
+              <span className="overviewIcon"><WorkspaceIcon name={({ free: "table", occupied: "chair", reserved: "receipt", cleaning: "stock" } as const)[status]} size={23}/></span>
+              <span className="overviewMetricLabel">{meta.label}</span>
               <strong>{counts[status]}</strong>
-            </div>
+            </button>
           );
         })}
       </div>
@@ -303,6 +313,7 @@ export function TableManagement({
           <button
             type="button"
             className={selectedGroup === "all" ? "apChip active" : "apChip"}
+            aria-pressed={selectedGroup === "all"}
             onClick={() => setSelectedGroup("all")}
           >
             All ({tables.length})
@@ -312,6 +323,7 @@ export function TableManagement({
               key={g}
               type="button"
               className={selectedGroup === g ? "apChip active" : "apChip"}
+              aria-pressed={selectedGroup === g}
               onClick={() => setSelectedGroup(g)}
             >
               {g} ({tables.filter((t) => t.group_name === g).length})
@@ -341,7 +353,7 @@ export function TableManagement({
               type="button"
               className={editLayout ? "apChip active" : "apBtnCancel"}
               style={{ minHeight: 42, padding: "0 14px" }}
-              onClick={() => setEditLayout((v) => !v)}
+              onClick={() => { setStatusFilter(null); setEditLayout((v) => !v); }}
             >
               {editLayout ? "Done Moving" : "Edit Layout"}
             </button>
@@ -449,7 +461,7 @@ export function TableManagement({
                 Drag tables with your finger or mouse, or use arrow buttons after tapping a table.
               </div>
             )}
-            {visibleTables.map((table) => {
+            {planTables.map((table) => {
               const isDraggingThis = dragging?.id === table.id;
               const left = isDraggingThis ? dragging.x : table.pos_x;
               const top = isDraggingThis ? dragging.y : table.pos_y;
@@ -473,7 +485,7 @@ export function TableManagement({
           </div>
         ) : (
           <div className="tmListGrid">
-            {visibleTables.map((table) => {
+            {planTables.map((table) => {
               const meta = STATUS_META[table.status];
               return (
                 <button
@@ -580,18 +592,18 @@ export function TableManagement({
             </label>
             <div className="tmNudgePad">
               <div />
-              <button type="button" className="apBtnSmall" onClick={() => void nudge(0, -6)}>
-                ↑
+              <button type="button" className="apBtnSmall" aria-label="Move up" onClick={() => void nudge(0, -6)}>
+                <WorkspaceIcon name="up" size={19}/>
               </button>
               <div />
-              <button type="button" className="apBtnSmall" onClick={() => void nudge(-6, 0)}>
-                ←
+              <button type="button" className="apBtnSmall" aria-label="Move left" onClick={() => void nudge(-6, 0)}>
+                <WorkspaceIcon name="left" size={19}/>
               </button>
-              <button type="button" className="apBtnSmall" onClick={() => void nudge(0, 6)}>
-                ↓
+              <button type="button" className="apBtnSmall" aria-label="Move down" onClick={() => void nudge(0, 6)}>
+                <WorkspaceIcon name="down" size={19}/>
               </button>
-              <button type="button" className="apBtnSmall" onClick={() => void nudge(6, 0)}>
-                →
+              <button type="button" className="apBtnSmall" aria-label="Move right" onClick={() => void nudge(6, 0)}>
+                <WorkspaceIcon name="right" size={19}/>
               </button>
             </div>
 

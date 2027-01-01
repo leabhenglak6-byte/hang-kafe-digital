@@ -1,0 +1,335 @@
+/* ==========================================================================
+   Catalog / Products Page — tight, clean responsive polish
+   ========================================================================== */
+
+.catalogBrowser {
+  gap: 12px;
+}
+
+/* Redesigned Catalog navigation tiles (overrides controls.css segmented !important) */
+.posLayout .catalogBrowser .catalogTabs,
+.catalogBrowser .catalogTabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: 100%;
+  gap: 10px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+
+.posLayout .catalogBrowser .catalogTabs button,
+.catalogBrowser .catalogTabs button {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 11px;
+  min-width: 0;
+  min-height: 60px;
+  padding: 10px 12px;
+  border: 1px solid #e6ddf2 !important;
+  border-radius: 16px !important;
+  background: #ffffff !important;
+  color: #31214a !important;
+  text-align: left;
+  box-shadow: 0 2px 8px rgba(45, 29, 71, 0.04) !important;
+  transition: transform 0.14s ease, border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.posLayout .catalogBrowser .catalogTabs button:hover,
+.catalogBrowser .catalogTabs button:hover {
+  border-color: #cbb8e6 !important;
+  background: #fcfaff !important;
+  transform: translateY(-1px);
+}
+
+.posLayout .catalogBrowser .catalogTabs button[aria-pressed="true"],
+.catalogBrowser .catalogTabs button[aria-pressed="true"] {
+  background: #65449a !important;
+  border-color: #65449a !important;
+  color: #ffffff !important;
+  box-shadow: 0 6px 16px rgba(101, 68, 154, 0.24) !important;
+}
+
+.catalogTabIcon {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: #f2ecf9;
+  color: #65449a;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.catalogTabs button[aria-pressed="true"] .catalogTabIcon {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+
+.catalogTabText {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+
+.catalogTabLabel {
+  font-size: 0.88rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.catalogBrowser .catalogTabs small {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: #f1ebf8;
+  color: #5b447c;
+  font-size: 0.74rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+.catalogTabs button[aria-pressed="true"] small {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+.catalogBrowser .addonManagerHead {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.catalogBrowser .addonManagerHead h2 {
+  font-size: 1.1rem;
+  font-weight: 750;
+  color: #261a3b;
+  white-space: nowrap;
+}
+
+.catalogBrowser .addonManagerHead .primaryBtn {
+  width: auto;
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: 11px;
+  font-size: 0.82rem;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+
+.catalogBrowser .catalogItems.cards .catalogItem {
+  padding: 12px;
+  gap: 10px 12px;
+  border-radius: 16px;
+}
+
+.catalogBrowser .catalogItems.cards .catalogStatus {
+  margin-top: 0;
+  align-self: start;
+}
+
+.catalogBrowser .catalogItem {
+  transition: border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+}
+
+.catalogBrowser .catalogItem:hover:not(:disabled) {
+  box-shadow: 0 4px 12px rgba(45, 29, 71, 0.06);
+}
+
+.catalogBrowser .catalogTools {
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+
+.catalogBrowser .catalogTools input {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 12px;
+  font-size: 0.86rem;
+}
+
+.catalogBrowser .catalogViews {
+  flex: 0 0 auto;
+}
+
+@media (max-width: 720px) {
+  .catalogBrowser {
+    gap: 8px;
+  }
+
+  .posLayout .catalogBrowser .catalogTabs,
+  .catalogBrowser .catalogTabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    gap: 8px;
+    padding: 0;
+  }
+
+  .posLayout .catalogBrowser .catalogTabs button,
+  .catalogBrowser .catalogTabs button {
+    min-height: 50px !important;
+    padding: 8px 10px;
+    gap: 9px;
+    border-radius: 14px !important;
+  }
+
+  .catalogTabIcon {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+  }
+
+  .catalogTabIcon svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .catalogTabLabel {
+    font-size: 0.82rem;
+  }
+
+  .catalogBrowser .catalogTabs small {
+    min-width: 22px;
+    height: 20px;
+    font-size: 0.7rem;
+    padding: 0 6px;
+  }
+
+  .catalogBrowser .addonManagerHead h2 {
+    font-size: 1rem;
+  }
+
+  .catalogBrowser .addonManagerHead .primaryBtn {
+    width: auto !important;
+    min-height: 36px;
+    padding: 0 11px;
+    font-size: 0.78rem;
+  }
+
+  .catalogBrowser .catalogTools {
+    gap: 6px;
+  }
+
+  .catalogBrowser .catalogTools input {
+    min-height: 36px;
+    padding: 0 10px;
+    font-size: 0.82rem;
+    border-radius: 10px;
+  }
+
+  .catalogBrowser .catalogViews {
+    padding: 3px;
+    gap: 2px;
+    border-radius: 10px;
+  }
+
+  .catalogBrowser .catalogViews button {
+    min-height: 30px !important;
+    padding: 0 9px;
+    font-size: 0.74rem;
+    border-radius: 8px;
+  }
+
+  .catalogBrowser .catalogCategories {
+    gap: 5px;
+    padding: 3px;
+    border-radius: 12px;
+  }
+
+  .catalogBrowser .catalogCategories button {
+    min-height: 32px !important;
+    padding: 0 11px;
+    font-size: 0.78rem;
+    border-radius: 9px;
+  }
+
+  .catalogBrowser .catalogItems {
+    gap: 8px;
+  }
+
+  .catalogBrowser .catalogItem,
+  .catalogBrowser .catalogItems.cards .catalogItem {
+    padding: 10px;
+    gap: 6px 10px;
+    border-radius: 14px;
+  }
+
+  .catalogBrowser .catalogThumb {
+    width: 48px;
+    height: 48px;
+    flex-basis: 48px;
+    border-radius: 11px;
+  }
+
+  .catalogBrowser .catalogItems.cards .catalogItem {
+    grid-template-columns: 48px minmax(0, 1fr) auto;
+  }
+
+  .catalogBrowser .catalogItemInfo {
+    gap: 1px;
+  }
+
+  .catalogBrowser .catalogItemInfo small {
+    font-size: 0.7rem;
+  }
+
+  .catalogBrowser .catalogItemInfo strong {
+    font-size: 0.92rem;
+    line-height: 1.25;
+  }
+
+  .catalogBrowser .catalogItemInfo > span {
+    font-size: 0.8rem;
+  }
+
+  .catalogBrowser .catalogStatus {
+    font-size: 0.65rem;
+    padding: 2px 7px;
+  }
+
+  .catalogBrowser .catalogArrow {
+    font-size: 1.2rem;
+  }
+
+  .catalogBrowser .ingredientBulkTools {
+    gap: 6px;
+  }
+
+  .catalogBrowser .ingredientBulkTools select,
+  .catalogBrowser .ingredientBulkTools input,
+  .catalogBrowser .ingredientBulkTools .secondaryBtn,
+  .catalogBrowser .ingredientBulkTools .primaryBtn {
+    min-height: 36px;
+    font-size: 0.8rem;
+    border-radius: 10px;
+  }
+
+  .catalogBrowser .categoryManager {
+    gap: 8px;
+  }
+
+  .catalogDetail {
+    padding: 14px;
+    gap: 10px;
+    border-radius: 16px;
+  }
+}

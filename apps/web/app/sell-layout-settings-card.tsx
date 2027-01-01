@@ -37,6 +37,8 @@ export function SellLayoutSettingsCard({ businessId, onNotice, onError }: {
         <option value="sections">Scroll to category section</option>
       </select>
     </div>
+    <label className="sellSettingToggle"><input type="checkbox" checked={draft.enableDiscounts}
+      onChange={e => setDraft({ ...draft, enableDiscounts: e.target.checked })}/> Allow discounts at checkout and on individual items</label>
     <button type="button" className="primaryBtn" disabled={busy} onClick={() => void save()}>Save sell layout</button>
   </section>;
 }

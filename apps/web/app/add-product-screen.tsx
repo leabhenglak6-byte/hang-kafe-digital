@@ -14,14 +14,16 @@ import type {
   SizeCode,
 } from "./product-editor";
 import { SIZE_CODES } from "./product-editor";
+import { PosCheck, PosSelect } from "./pos-controls";
+import { WorkspaceIcon } from "./workspace-icon";
+import type { Locale } from "@pos/shared";
+import "./add-product.css";
 
 export interface SimpleCategory {
   id: string;
   name: string;
   name_km: string | null;
 }
-
-const DEFAULT_CATEGORIES = ["Coffee", "Tea", "Bakery"] as const;
 
 function formatRiel(amount: number): string {
   const rounded = Math.round(Number.isFinite(amount) ? amount : 0);
@@ -36,7 +38,11 @@ function parseRiel(raw: string): number {
 }
 
 export function AddProductScreen({
+  locale = "en",
   isEditing,
+  isAvailable,
+  onToggleAvailable,
+  onDelete,
   prodName,
   setProdName,
   prodNameKm,
@@ -64,7 +70,11 @@ export function AddProductScreen({
   onCancel,
   onSubmit,
 }: {
+  locale?: Locale;
   isEditing: boolean;
+  isAvailable?: boolean;
+  onToggleAvailable?: () => void;
+  onDelete?: () => void;
   prodName: string;
   setProdName: (v: string) => void;
   prodNameKm: string;
@@ -103,7 +113,8 @@ export function AddProductScreen({
   onCancel: () => void;
   onSubmit: (event: FormEvent) => Promise<void>;
 }) {
-  const [selectedSize, setSelectedSize] = useState<SizeCode>("M");
+  const t = (en: string, km: string) => (locale === "km" ? km : en);
+  const [selectedSize, setSelectedSize] = useState<SizeCode>(() => SIZE_CODES.find((code) => sizes[code].enabled) ?? "S");
   const [validationError, setValidationError] = useState("");
 
   // New category inline input
@@ -144,7 +155,7 @@ export function AddProductScreen({
       const uploaded = await uploadImageToCloudflare(optimized);
       setProdPhotoUrl(uploaded.url);
       setPhotoStatus(
-        `Uploaded to Cloudflare R2 · ${formatBytes(optimized.originalBytes)} → ${formatBytes(optimized.optimizedBytes)} (${optimized.width}×${optimized.height})`,
+        `Uploaded · ${formatBytes(optimized.optimizedBytes)} (${optimized.width}×${optimized.height})`,
       );
     } catch (err) {
       setPhotoStatus("");
@@ -164,54 +175,23 @@ export function AddProductScreen({
 
   const currentSize = sizes[selectedSize];
 
+  const currentRecipeCost = useMemo(() => {
+    return currentSize.recipe.reduce((sum, row) => {
+      const ing = ingredientById.get(row.ingredientId);
+      const qty = Number.parseFloat(row.quantity) || 0;
+      return sum + Math.round(qty * Number(ing?.cost_per_unit_amount ?? 0));
+    }, 0);
+  }, [currentSize.recipe, ingredientById]);
+
+  const currentPrice = parseRiel(currentSize.price);
+  const currentProfit = currentPrice - currentRecipeCost;
+  const currentMargin = currentPrice > 0 ? Math.round((currentProfit / currentPrice) * 100) : 0;
+
   const updateSize = (code: SizeCode, patch: Partial<DraftSizesMap[SizeCode]>) => {
     setSizes({
       ...sizes,
       [code]: { ...sizes[code], ...patch },
     });
-  };
-
-  // Live cost calculation from recipe ingredients for the selected size
-  const selectedPriceRiel = parseRiel(currentSize.price);
-  const selectedCostRiel = useMemo(() => {
-    let total = 0;
-    for (const row of currentSize.recipe) {
-      const ing = ingredientById.get(row.ingredientId);
-      const qty = Number.parseFloat(row.quantity) || 0;
-      const unitCost = Number(ing?.cost_per_unit_amount ?? 0);
-      total += qty * unitCost;
-    }
-    return Math.round(total);
-  }, [currentSize.recipe, ingredientById]);
-  const selectedProfitRiel = selectedPriceRiel - selectedCostRiel;
-  const marginPercent =
-    selectedPriceRiel > 0 ? Math.round((selectedProfitRiel / selectedPriceRiel) * 100) : 0;
-
-  // Category buttons: Coffee, Tea, Bakery + any custom DB categories (no Uncategorized)
-  const categoryButtons = useMemo(() => {
-    const seen = new Set<string>();
-    const list: Array<{ label: string; id: string | null }> = [];
-    for (const name of DEFAULT_CATEGORIES) {
-      const match = categories.find((c) => c.name.toLowerCase() === name.toLowerCase());
-      list.push({ label: name, id: match?.id ?? null });
-      seen.add(name.toLowerCase());
-    }
-    for (const c of categories) {
-      if (!seen.has(c.name.toLowerCase())) {
-        list.push({ label: c.name, id: c.id });
-        seen.add(c.name.toLowerCase());
-      }
-    }
-    return list;
-  }, [categories]);
-
-  const handleCategoryClick = async (btn: { label: string; id: string | null }) => {
-    if (btn.id) {
-      setProdCategoryId(btn.id);
-      return;
-    }
-    const createdId = await onCreateCategory(btn.label);
-    if (createdId) setProdCategoryId(createdId);
   };
 
   const handleSaveNewCategory = async () => {
@@ -281,21 +261,31 @@ export function AddProductScreen({
     await onSubmit(event);
   };
 
-  const otherSizesWithRecipe = SIZE_CODES.filter(
-    (code) => code !== selectedSize && sizes[code].recipe.length > 0,
-  );
-
   return (
     <form className="apScreen" onSubmit={handleValidateAndSubmit} noValidate>
-      {/* TOP BAR */}
+      {/* Sticky Top Bar */}
       <div className="apTopbar">
-        <h1>{isEditing ? "Edit product" : "Add product"}</h1>
+        <div className="apTitleWrap">
+          <button
+            type="button"
+            className="apBackBtn"
+            aria-label="Back to products"
+            disabled={busy}
+            onClick={onCancel}
+          >
+            <WorkspaceIcon name="left" size={18} />
+          </button>
+          <div className="apTitleText">
+            <h1>{isEditing ? t("Edit product", "កែប្រែផលិតផល") : t("Add product", "បន្ថែមផលិតផល")}</h1>
+            {prodName.trim() && <span className="apTitleSub">{locale === "km" && prodNameKm.trim() ? prodNameKm : prodName}</span>}
+          </div>
+        </div>
         <div className="apTopActions">
           <button type="button" className="apBtnCancel" disabled={busy} onClick={onCancel}>
-            Cancel
+            {t("Cancel", "បោះបង់")}
           </button>
           <button type="submit" className="apBtnSave" disabled={busy}>
-            {busy ? "Saving…" : "Save product"}
+            {busy ? t("Saving…", "កំពុងរក្សាទុក…") : t("Save", "រក្សាទុក")}
           </button>
         </div>
       </div>
@@ -306,359 +296,373 @@ export function AddProductScreen({
         </div>
       )}
 
-      {/* TWO-COLUMN BUSINESS LAYOUT */}
+      {/* Two-Column Business Layout */}
       <div className="apLayout">
         {/* LEFT SIDE */}
         <div className="apColLeft">
-          {/* 1. Basic info */}
+          {/* 1. Basic info + integrated product photo */}
           <section className="apCard">
-            <h2 className="apCardTitle">1. Basic info</h2>
+            <h2 className="apCardTitle">{t("Basic info", "ព័ត៌មានមូលដ្ឋាន")}</h2>
 
-            <div className="apGrid2">
-              <div className="apField">
-                <label htmlFor="apNameEn">Name (English)</label>
-                <input
-                  id="apNameEn"
-                  type="text"
-                  placeholder="e.g. Iced Latte"
-                  value={prodName}
-                  onChange={(e) => {
-                    setProdName(e.target.value);
-                    if (validationError) setValidationError("");
-                  }}
-                />
-              </div>
-              <div className="apField">
-                <label htmlFor="apNameKm">Name (Khmer)</label>
-                <input
-                  id="apNameKm"
-                  type="text"
-                  placeholder="ឧ. កាហ្វេឡាតេទឹកកក"
-                  value={prodNameKm}
-                  onChange={(e) => setProdNameKm(e.target.value)}
-                />
-              </div>
-            </div>
-
-            <div className="apField" style={{ marginTop: 18, marginBottom: 0 }}>
-              <label>Category</label>
-              <div className="apChipRow">
-                {categoryButtons.map((btn) => {
-                  const isActive = Boolean(btn.id && btn.id === prodCategoryId);
-                  return (
-                    <button
-                      key={btn.label}
-                      type="button"
-                      disabled={busy}
-                      className={isActive ? "apChip active" : "apChip"}
-                      onClick={() => void handleCategoryClick(btn)}
-                    >
-                      {btn.label}
-                    </button>
-                  );
-                })}
-                <button
-                  type="button"
-                  className="apChip dashed"
-                  onClick={() => setShowNewCat((v) => !v)}
+            <div className="apBasicTop">
+              <div className="apPhotoBlock">
+                <label
+                  htmlFor="apPhotoFile"
+                  className={`apPhotoFrame ${prodPhotoUrl ? "hasImage" : ""}`}
+                  title={uploadingPhoto ? t("Uploading…", "កំពុងផ្ទុកឡើង…") : t("Upload product photo", "បញ្ចូលរូបផលិតផល")}
                 >
-                  + New category
-                </button>
+                  {prodPhotoUrl ? (
+                    <img src={prodPhotoUrl} alt={prodName || "Product preview"} />
+                  ) : (
+                    <>
+                      <WorkspaceIcon name="coffee" size={24} />
+                      <span>{uploadingPhoto ? t("Uploading…", "កំពុងផ្ទុក…") : t("Add photo", "បន្ថែមរូប")}</span>
+                    </>
+                  )}
+                </label>
+                <input
+                  id="apPhotoFile"
+                  type="file"
+                  accept="image/*"
+                  disabled={uploadingPhoto || busy}
+                  onChange={(e) => void handlePhotoFileChange(e)}
+                  style={{ display: "none" }}
+                />
+                <div className="apPhotoBtns">
+                  <label htmlFor="apPhotoFile" className="apBtnSmall" style={{ cursor: uploadingPhoto || busy ? "not-allowed" : "pointer" }}>
+                    {uploadingPhoto ? t("Uploading…", "កំពុងផ្ទុក…") : prodPhotoUrl ? t("Change", "ប្តូរ") : t("Upload", "ផ្ទុកឡើង")}
+                  </label>
+                  {prodPhotoUrl && (
+                    <button
+                      type="button"
+                      className="apBtnRemove"
+                      onClick={() => {
+                        setProdPhotoUrl("");
+                        setPhotoStatus("");
+                        setPhotoError("");
+                      }}
+                    >
+                      {t("Remove", "លុប")}
+                    </button>
+                  )}
+                </div>
               </div>
 
-              {showNewCat && (
-                <div className="apInlineBar">
-                  <input
-                    type="text"
-                    placeholder="Category name"
-                    value={newCatName}
-                    onChange={(e) => setNewCatName(e.target.value)}
-                  />
-                  <button
-                    type="button"
-                    className="apBtnSecondary"
-                    disabled={busy || !newCatName.trim()}
-                    onClick={() => void handleSaveNewCategory()}
-                  >
-                    Add
-                  </button>
+              <div className="apBasicFields">
+                <div className="apGrid2">
+                  <div className="apField">
+                    <label htmlFor="apNameEn">{t("Name (English)", "ឈ្មោះ (អង់គ្លេស)")}</label>
+                    <input
+                      id="apNameEn"
+                      type="text"
+                      placeholder="e.g. Iced Latte"
+                      value={prodName}
+                      onChange={(e) => {
+                        setProdName(e.target.value);
+                        if (validationError) setValidationError("");
+                      }}
+                    />
+                  </div>
+                  <div className="apField">
+                    <label htmlFor="apNameKm">{t("Name (Khmer)", "ឈ្មោះ (ខ្មែរ)")}</label>
+                    <input
+                      id="apNameKm"
+                      type="text"
+                      placeholder="ឧ. កាហ្វេឡាតេទឹកកក"
+                      value={prodNameKm}
+                      onChange={(e) => setProdNameKm(e.target.value)}
+                    />
+                  </div>
                 </div>
-              )}
+
+                <div className="apField">
+                  <label>{t("Category", "ប្រភេទ")}</label>
+                  <div className="apCategoryControls">
+                    <PosSelect
+                      value={prodCategoryId}
+                      onChange={setProdCategoryId}
+                      label={t("Category", "ប្រភេទ")}
+                      placeholder={t("Choose category", "ជ្រើសរើសប្រភេទ")}
+                      options={categories.map((c) => ({ value: c.id, label: locale === "km" && c.name_km ? c.name_km : c.name }))}
+                    />
+                    <button type="button" className="apBtnSecondary" onClick={() => setShowNewCat((v) => !v)}>
+                      {t("+ Category", "+ ប្រភេទ")}
+                    </button>
+                  </div>
+                  {showNewCat && (
+                    <div className="apInlineBar">
+                      <input
+                        type="text"
+                        placeholder={t("Category name", "ឈ្មោះប្រភេទ")}
+                        value={newCatName}
+                        onChange={(e) => setNewCatName(e.target.value)}
+                      />
+                      <button
+                        type="button"
+                        className="apBtnSecondary"
+                        disabled={busy || !newCatName.trim()}
+                        onClick={() => void handleSaveNewCategory()}
+                      >
+                        {t("Add", "បន្ថែម")}
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </div>
             </div>
+
+            {photoStatus && <p className="apPhotoNote">{photoStatus}</p>}
+            {photoError && <p className="apPhotoErr">{photoError}</p>}
           </section>
 
           {/* 2. Size, price and recipe */}
           <section className="apCard">
-            <h2 className="apCardTitle">2. Size, price and recipe</h2>
+            <h2 className="apCardTitle">{t("Sizes, pricing & recipe", "ទំហំ តម្លៃ និងរូបមន្ត")}</h2>
 
-            {/* S, M, L buttons showing each price with on/off toggle */}
-            <div className="apSizeGrid">
+            <div className="apSizeCards">
               {SIZE_CODES.map((code) => {
                 const s = sizes[code];
                 const isSelected = selectedSize === code;
                 const priceVal = parseRiel(s.price);
+                const toggleSize = (enabled: boolean) => {
+                  updateSize(code, { enabled });
+                  if (enabled) setSelectedSize(code);
+                  else if (selectedSize === code) {
+                    setSelectedSize(SIZE_CODES.find((c) => c !== code && sizes[c].enabled) ?? code);
+                  }
+                };
                 return (
                   <div
                     key={code}
-                    className={`apSizeTile ${isSelected ? "selected" : ""} ${s.enabled ? "" : "off"}`}
+                    className={`apSizeCard ${isSelected ? "selected" : ""} ${s.enabled ? "on" : "off"}`}
+                    onClick={() => setSelectedSize(code)}
                   >
-                    <button
-                      type="button"
-                      className="apSizeTileMain"
-                      onClick={() => setSelectedSize(code)}
-                    >
-                      <span className="apSizeCode">{code}</span>
-                      <span className="apSizePrice">
-                        {s.enabled
-                          ? priceVal > 0
-                            ? formatRiel(priceVal)
-                            : "Set price"
-                          : "Off"}
-                      </span>
-                    </button>
-                    <label className="apSizeToggle">
-                      <input
-                        type="checkbox"
-                        checked={s.enabled}
-                        onChange={(e) => updateSize(code, { enabled: e.target.checked })}
-                      />
-                      <span>{s.enabled ? "On" : "Off"}</span>
-                    </label>
+                    <div className="apSizeCardTop">
+                      <span className="apSizeCardBadge">{code}</span>
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={s.enabled}
+                        aria-label={`Enable size ${code}`}
+                        className={`apSizeSwitch ${s.enabled ? "checked" : ""}`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          toggleSize(!s.enabled);
+                        }}
+                      >
+                        <span className="apSizeSwitchThumb" />
+                      </button>
+                    </div>
+                    <div className="apSizeCardPrice">
+                      {s.enabled ? (priceVal > 0 ? formatRiel(priceVal) : t("Set price", "ដាក់តម្លៃ")) : t("Off", "បិទ")}
+                    </div>
                   </div>
                 );
               })}
             </div>
 
-            {/* Selected size price & recipe ONLY */}
-            <div className="apSizeDetail">
-              <div className="apSizeDetailTop">
-                <div className="apField" style={{ marginBottom: 0, maxWidth: 260 }}>
-                  <label htmlFor={`apPrice-${selectedSize}`}>
-                    Size {selectedSize} price (៛)
-                  </label>
-                  <input
-                    id={`apPrice-${selectedSize}`}
-                    type="number"
-                    min="0"
-                    step="100"
-                    disabled={!currentSize.enabled}
-                    placeholder="10000"
-                    value={currentSize.price}
-                    onChange={(e) => {
-                      updateSize(selectedSize, { price: e.target.value });
-                      if (validationError) setValidationError("");
-                    }}
-                  />
-                </div>
-
-                {otherSizesWithRecipe.length > 0 && (
-                  <div className="apCopyWrap">
-                    <span>Copy recipe from:</span>
-                    {otherSizesWithRecipe.map((from) => (
-                      <button
-                        key={from}
-                        type="button"
-                        className="apBtnSmall"
-                        onClick={() =>
-                          updateSize(selectedSize, {
-                            recipe: sizes[from].recipe.map((r) => ({ ...r })),
-                          })
-                        }
-                      >
-                        Size {from}
-                      </button>
-                    ))}
+            {!currentSize.enabled ? (
+              <div className="apSizeDisabledBox">
+                <span>{t(`Size ${selectedSize} is turned off.`, `ទំហំ ${selectedSize} ត្រូវបានបិទ។`)}</span>
+                <button
+                  type="button"
+                  className="apBtnSmall"
+                  onClick={() => updateSize(selectedSize, { enabled: true })}
+                >
+                  {t(`Enable size ${selectedSize}`, `បើកទំហំ ${selectedSize}`)}
+                </button>
+              </div>
+            ) : (
+              <div className="apSizeDetail">
+                <div className="apSizeDetailTop">
+                  <div className="apField apPriceField">
+                    <label htmlFor={`apPrice-${selectedSize}`}>{t(`Size ${selectedSize} price`, `តម្លៃទំហំ ${selectedSize}`)}</label>
+                    <div className="apPriceInputWrap">
+                      <input
+                        id={`apPrice-${selectedSize}`}
+                        type="number"
+                        min="0"
+                        step="100"
+                        disabled={!currentSize.enabled}
+                        placeholder="10000"
+                        value={currentSize.price}
+                        onChange={(e) => {
+                          updateSize(selectedSize, { price: e.target.value });
+                          if (validationError) setValidationError("");
+                        }}
+                      />
+                      <span className="apInputSuffix">៛</span>
+                    </div>
                   </div>
-                )}
-              </div>
 
-              <div className="apRecipeHeader">
-                <strong>Size {selectedSize} recipe</strong>
-                <div className="apRecipeBtns">
-                  <button
-                    type="button"
-                    className="apBtnSmall"
-                    disabled={ingredients.length === 0 || !currentSize.enabled}
-                    onClick={() =>
-                      updateSize(selectedSize, {
-                        recipe: [
-                          ...currentSize.recipe,
-                          { ingredientId: ingredients[0]?.id ?? "", quantity: "1" },
-                        ],
-                      })
-                    }
-                  >
-                    + Add ingredient
-                  </button>
-                  <button
-                    type="button"
-                    className="apBtnSmall"
-                    disabled={!currentSize.enabled}
-                    onClick={() => setShowNewIng((v) => !v)}
-                  >
-                    Create new ingredient
-                  </button>
+                  <div className="apCopyWrap">
+                    <span>{t("Copy to", "ចម្លងទៅ")}</span>
+                    <div className="apCopyBtns">
+                      {SIZE_CODES.filter((code) => code !== selectedSize).map((to) => (
+                        <button
+                          key={to}
+                          type="button"
+                          className="apBtnSmall"
+                          disabled={!currentSize.enabled}
+                          onClick={() => {
+                            if ((sizes[to].price || sizes[to].recipe.length) && !window.confirm(t(`Replace size ${to} price and recipe?`, `ជំនួសតម្លៃ និងរូបមន្តទំហំ ${to}?`))) return;
+                            setSizes({
+                              ...sizes,
+                              [to]: {
+                                enabled: true,
+                                price: currentSize.price,
+                                recipe: currentSize.recipe.map((row) => ({ ...row })),
+                              },
+                            });
+                            setSelectedSize(to);
+                          }}
+                        >
+                          {t(`Size ${to}`, `ទំហំ ${to}`)}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
                 </div>
-              </div>
 
-              {showNewIng && (
-                <div className="apNewIngBox">
-                  <div className="apNewIngGrid">
-                    <input
-                      type="text"
-                      placeholder="Ingredient name"
-                      value={newIngName}
-                      onChange={(e) => setNewIngName(e.target.value)}
-                    />
-                    <select
-                      value={newIngUnit}
-                      onChange={(e) => setNewIngUnit(e.target.value as IngredientUnit)}
-                    >
-                      <option value="g">g</option>
-                      <option value="ml">ml</option>
-                      <option value="pcs">pcs</option>
-                      <option value="shot">shot</option>
-                    </select>
-                    <input
-                      type="number"
-                      min="0"
-                      placeholder="Cost / unit (៛)"
-                      value={newIngCost}
-                      onChange={(e) => setNewIngCost(e.target.value)}
-                    />
-                    <input
-                      type="number"
-                      min="0"
-                      placeholder="Stock qty"
-                      value={newIngQty}
-                      onChange={(e) => setNewIngQty(e.target.value)}
-                    />
+                <div className="apRecipeHeader">
+                  <strong>
+                    {t(`Size ${selectedSize} recipe`, `រូបមន្តទំហំ ${selectedSize}`)}
+                    {currentSize.recipe.length > 0 && <span className="apRecipeCount">{currentSize.recipe.length}</span>}
+                  </strong>
+                  <div className="apRecipeBtns">
                     <button
                       type="button"
-                      className="apBtnSecondary"
-                      disabled={busy || !newIngName.trim()}
-                      onClick={() => void handleCreateIngredient()}
+                      className="apBtnSmall"
+                      disabled={ingredients.length === 0 || !currentSize.enabled}
+                      onClick={() =>
+                        updateSize(selectedSize, {
+                          recipe: [...currentSize.recipe, { ingredientId: ingredients[0]?.id ?? "", quantity: "1" }],
+                        })
+                      }
                     >
-                      Save
+                      {t("+ Ingredient", "+ គ្រឿងផ្សំ")}
+                    </button>
+                    <button type="button" className="apBtnSmall" disabled={!currentSize.enabled} onClick={() => setShowNewIng((v) => !v)}>
+                      {t("+ New", "+ ថ្មី")}
                     </button>
                   </div>
                 </div>
-              )}
 
-              {currentSize.recipe.length === 0 ? (
-                <p className="apEmptyText">
-                  No ingredients added for size {selectedSize} yet. Products with a recipe track
-                  stock automatically on every sale.
-                </p>
-              ) : (
-                <div className="apRecipeTable">
-                  <div className="apRecipeColsHead">
-                    <span>Ingredient</span>
-                    <span>Amount</span>
-                    <span>Unit</span>
-                    <span>Cost</span>
-                    <span />
+                {showNewIng && (
+                  <div className="apNewIngBox">
+                    <div className="apNewIngGrid">
+                      <input type="text" placeholder={t("Ingredient name", "ឈ្មោះគ្រឿងផ្សំ")} value={newIngName} onChange={(e) => setNewIngName(e.target.value)} />
+                      <PosSelect
+                        label={t("Ingredient unit", "ឯកតា")}
+                        placeholder={t("Unit", "ឯកតា")}
+                        value={newIngUnit}
+                        options={["g", "ml", "pcs", "shot"].map((v) => ({ value: v, label: v }))}
+                        onChange={(v) => setNewIngUnit(v as IngredientUnit)}
+                      />
+                      <input type="number" min="0" placeholder={t("Cost / unit (៛)", "ថ្លៃ/ឯកតា (៛)")} value={newIngCost} onChange={(e) => setNewIngCost(e.target.value)} />
+                      <input type="number" min="0" placeholder={t("Stock qty", "ចំនួនស្តុក")} value={newIngQty} onChange={(e) => setNewIngQty(e.target.value)} />
+                      <button type="button" className="apBtnSecondary" disabled={busy || !newIngName.trim()} onClick={() => void handleCreateIngredient()}>
+                        {t("Save", "រក្សាទុក")}
+                      </button>
+                    </div>
                   </div>
-                  {currentSize.recipe.map((row, idx) => {
-                    const ing = ingredientById.get(row.ingredientId);
-                    const qty = Number.parseFloat(row.quantity) || 0;
-                    const rowCost = Math.round(qty * Number(ing?.cost_per_unit_amount ?? 0));
-                    return (
-                      <div key={idx} className="apRecipeRow">
-                        <select
-                          aria-label="Ingredient"
-                          value={row.ingredientId}
-                          onChange={(e) =>
-                            updateSize(selectedSize, {
-                              recipe: currentSize.recipe.map((item, i) =>
-                                i === idx ? { ...item, ingredientId: e.target.value } : item,
-                              ),
-                            })
-                          }
-                        >
-                          {ingredients.map((opt) => (
-                            <option key={opt.id} value={opt.id}>
-                              {opt.name}
-                            </option>
-                          ))}
-                        </select>
-                        <input
-                          aria-label="Amount"
-                          type="number"
-                          min="0.001"
-                          step="0.001"
-                          value={row.quantity}
-                          onChange={(e) =>
-                            updateSize(selectedSize, {
-                              recipe: currentSize.recipe.map((item, i) =>
-                                i === idx ? { ...item, quantity: e.target.value } : item,
-                              ),
-                            })
-                          }
-                        />
-                        <span className="apUnitTag">{ing?.unit ?? "—"}</span>
-                        <span className="apRowCost">{formatRiel(rowCost)}</span>
-                        <button
-                          type="button"
-                          className="apBtnRemove"
-                          aria-label="Remove ingredient"
-                          onClick={() =>
-                            updateSize(selectedSize, {
-                              recipe: currentSize.recipe.filter((_, i) => i !== idx),
-                            })
-                          }
-                        >
-                          Remove
-                        </button>
+                )}
+
+                {currentSize.recipe.length === 0 ? (
+                  <p className="apEmptyText">
+                    {t(
+                      `No ingredients added for size ${selectedSize} yet. Linking a recipe deducts stock automatically on every sale.`,
+                      `មិនទាន់មានគ្រឿងផ្សំសម្រាប់ទំហំ ${selectedSize}។ ការភ្ជាប់រូបមន្តនឹងកាត់ស្តុកស្វ័យប្រវត្តិពេលលក់។`,
+                    )}
+                  </p>
+                ) : (
+                  <>
+                    <div className="apRecipeList">
+                      {currentSize.recipe.map((row, idx) => {
+                        const ing = ingredientById.get(row.ingredientId);
+                        const qty = Number.parseFloat(row.quantity) || 0;
+                        const rowCost = Math.round(qty * Number(ing?.cost_per_unit_amount ?? 0));
+                        return (
+                          <div key={idx} className="apRecipeItem">
+                            <div className="apRecipeItemSelect">
+                              <PosSelect
+                                label={t("Ingredient", "គ្រឿងផ្សំ")}
+                                placeholder={t("Choose ingredient", "ជ្រើសរើសគ្រឿងផ្សំ")}
+                                value={row.ingredientId}
+                                options={ingredients.map((i) => ({ value: i.id, label: locale === "km" && i.name_km ? i.name_km : i.name }))}
+                                onChange={(ingredientId) =>
+                                  updateSize(selectedSize, {
+                                    recipe: currentSize.recipe.map((item, i) => (i === idx ? { ...item, ingredientId } : item)),
+                                  })
+                                }
+                              />
+                            </div>
+                            <div className="apQtyUnitBox">
+                              <input
+                                aria-label="Amount"
+                                type="number"
+                                min="0.001"
+                                step="0.001"
+                                value={row.quantity}
+                                onChange={(e) =>
+                                  updateSize(selectedSize, {
+                                    recipe: currentSize.recipe.map((item, i) => (i === idx ? { ...item, quantity: e.target.value } : item)),
+                                  })
+                                }
+                              />
+                              <span className="apQtyUnitTag">{ing?.unit ?? "—"}</span>
+                            </div>
+                            <span className="apRecipeItemCost">{formatRiel(rowCost)}</span>
+                            <button
+                              type="button"
+                              className="apRecipeTrashBtn"
+                              aria-label={t("Remove ingredient", "លុបគ្រឿងផ្សំ")}
+                              title={t("Remove ingredient", "លុបគ្រឿងផ្សំ")}
+                              onClick={() =>
+                                updateSize(selectedSize, {
+                                  recipe: currentSize.recipe.filter((_, i) => i !== idx),
+                                })
+                              }
+                            >
+                              <WorkspaceIcon name="trash" size={16} />
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    {currentPrice > 0 && (
+                      <div className="apMarginBar">
+                        <div className="apMarginStat">
+                          <span>{t("Recipe cost", "ថ្លៃរូបមន្ត")}</span>
+                          <strong>{formatRiel(currentRecipeCost)}</strong>
+                        </div>
+                        <div className={`apMarginStat ${currentProfit >= 0 ? "profit" : "loss"}`}>
+                          <span>{t("Est. profit", "ចំណេញប៉ាន់ស្មាន")}</span>
+                          <strong>{formatRiel(currentProfit)}</strong>
+                        </div>
+                        <div className={`apMarginStat ${currentProfit >= 0 ? "profit" : "loss"}`}>
+                          <span>{t("Margin", "ភាគរយចំណេញ")}</span>
+                          <strong>{currentMargin}%</strong>
+                        </div>
                       </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
+                    )}
+                  </>
+                )}
+              </div>
+            )}
           </section>
         </div>
 
         {/* RIGHT SIDE */}
         <div className="apColRight">
-          {/* Profit Box */}
-          <section className="apCard apProfitCard">
-            <h2 className="apCardTitle">Profit (Size {selectedSize})</h2>
-            <div className="apProfitRow">
-              <span>Price</span>
-              <strong>{formatRiel(selectedPriceRiel)}</strong>
-            </div>
-            <div className="apProfitRow">
-              <span>Ingredient cost</span>
-              <strong>{formatRiel(selectedCostRiel)}</strong>
-            </div>
-            <div className="apProfitDivider" />
-            <div className="apProfitRow total">
-              <span>Profit</span>
-              <strong className={selectedProfitRiel < 0 ? "loss" : "gain"}>
-                {formatRiel(selectedProfitRiel)}
-                {selectedPriceRiel > 0 ? ` (${marginPercent}%)` : ""}
-              </strong>
-            </div>
-            <p className="apHelper">
-              Calculated automatically from the recipe. Stock is tracked automatically for products
-              with a recipe.
-            </p>
-          </section>
-
           {/* Add-ons */}
           <section className="apCard">
             <div className="apCardHeaderRow">
-              <h2 className="apCardTitle" style={{ marginBottom: 0 }}>
-                Add-ons
-              </h2>
+              <h2 className="apCardTitle">{t("Add-ons", "គ្រឿងបន្ថែម")}</h2>
               {addonsSchemaReady && (
-                <button
-                  type="button"
-                  className="apBtnSmall"
-                  onClick={() => setShowNewAddon((v) => !v)}
-                >
-                  + New add-on
+                <button type="button" className="apBtnSmall" onClick={() => setShowNewAddon((v) => !v)}>
+                  {t("+ New add-on", "+ បន្ថែមថ្មី")}
                 </button>
               )}
             </div>
@@ -672,20 +676,13 @@ export function AddProductScreen({
                 <div className="apAddonList">
                   {addonRows.length === 0 && (
                     <p className="apEmptyText">
-                      No add-ons yet. Click &ldquo;+ New add-on&rdquo; to add Extra shot, Oat milk,
-                      or Boba.
+                      {t("No add-ons yet. Click “+ New add-on” to add Extra shot, Oat milk, or Boba.", "មិនទាន់មានគ្រឿងបន្ថែម។ ចុច “+ បន្ថែមថ្មី”។")}
                     </p>
                   )}
                   {addonRows.map((row) => (
                     <div key={row.id} className="apAddonRow">
-                      <label className="apAddonCheck">
-                        <input
-                          type="checkbox"
-                          checked={row.is_enabled}
-                          onChange={(e) => void onToggleAddon(row.id, e.target.checked)}
-                        />
-                        <span>{row.name}</span>
-                      </label>
+                      <strong>{row.name}</strong>
+                      <PosCheck checked={row.is_enabled} label={`${t("Enable", "បើក")} ${row.name}`} onChange={(v) => void onToggleAddon(row.id, v)} />
                       <div className="apAddonPriceWrap">
                         <input
                           type="number"
@@ -710,27 +707,23 @@ export function AddProductScreen({
                   <div className="apNewAddonBox">
                     <input
                       type="text"
-                      placeholder="Name (e.g. Boba, Oat milk)"
+                      placeholder={t("Name (e.g. Boba, Oat milk)", "ឈ្មោះ (ឧ. គុជ, ទឹកដោះគោស្រូវ)")}
                       value={newAddonName}
                       onChange={(e) => setNewAddonName(e.target.value)}
                     />
                     <div className="apGrid2" style={{ marginTop: 8 }}>
-                      <select
+                      <PosSelect
+                        label={t("Add-on group", "ក្រុមបន្ថែម")}
+                        placeholder={t("Choose group", "ជ្រើសរើសក្រុម")}
                         value={newAddonGroup}
-                        onChange={(e) => setNewAddonGroup(e.target.value as AddonGroupType)}
-                      >
-                        <option value="extra_shot">Extra shot</option>
-                        <option value="milk">Milk</option>
-                        <option value="topping">Topping</option>
-                      </select>
-                      <input
-                        type="number"
-                        min="0"
-                        step="100"
-                        placeholder="Price (៛)"
-                        value={newAddonPrice}
-                        onChange={(e) => setNewAddonPrice(e.target.value)}
+                        options={[
+                          { value: "extra_shot", label: t("Extra shot", "ថែមកាហ្វេ") },
+                          { value: "milk", label: t("Milk", "ទឹកដោះគោ") },
+                          { value: "topping", label: t("Topping", "គ្រឿងដាក់លើ") },
+                        ]}
+                        onChange={(v) => setNewAddonGroup(v as AddonGroupType)}
                       />
+                      <input type="number" min="0" step="100" placeholder={t("Price (៛)", "តម្លៃ (៛)")} value={newAddonPrice} onChange={(e) => setNewAddonPrice(e.target.value)} />
                     </div>
                     <button
                       type="button"
@@ -739,7 +732,7 @@ export function AddProductScreen({
                       disabled={busy || !newAddonName.trim()}
                       onClick={() => void handleCreateAddon()}
                     >
-                      Save add-on
+                      {t("Save add-on", "រក្សាទុក")}
                     </button>
                   </div>
                 )}
@@ -747,140 +740,52 @@ export function AddProductScreen({
             )}
           </section>
 
-          {/* Always-visible Product Photo Upload card (WebP optimized -> Cloudflare R2) */}
-          <section className="apCard">
-            <div className="apCardHeaderRow">
-              <h2 className="apCardTitle" style={{ marginBottom: 0 }}>
-                Product photo
-              </h2>
-              <span className="apHelper" style={{ marginTop: 0 }}>
-                WebP · Cloudflare R2
-              </span>
-            </div>
-
-            <div style={{ display: "flex", gap: 14, alignItems: "center", flexWrap: "wrap" }}>
-              {prodPhotoUrl ? (
-                <img
-                  src={prodPhotoUrl}
-                  alt={prodName || "Product preview"}
-                  style={{
-                    width: 84,
-                    height: 84,
-                    objectFit: "cover",
-                    borderRadius: 14,
-                    border: "1px solid #d5dcd7",
-                    flexShrink: 0,
-                  }}
-                />
-              ) : (
-                <div
-                  aria-hidden="true"
-                  style={{
-                    width: 84,
-                    height: 84,
-                    borderRadius: 14,
-                    border: "2px dashed #c6d0c9",
-                    background: "#f6f8f6",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    fontSize: "0.78rem",
-                    fontWeight: 600,
-                    color: "#6b776f",
-                    flexShrink: 0,
-                  }}
-                >
-                  No photo
-                </div>
-              )}
-
-              <div style={{ display: "flex", flexDirection: "column", gap: 8, flex: 1, minWidth: 160 }}>
-                <label
-                  htmlFor="apPhotoFile"
-                  className="apBtnSecondary"
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    width: "fit-content",
-                    cursor: uploadingPhoto || busy ? "not-allowed" : "pointer",
-                  }}
-                >
-                  {uploadingPhoto ? "Uploading…" : prodPhotoUrl ? "Change photo" : "Upload photo"}
-                </label>
-                <input
-                  id="apPhotoFile"
-                  type="file"
-                  accept="image/*"
-                  disabled={uploadingPhoto || busy}
-                  onChange={(e) => void handlePhotoFileChange(e)}
-                  style={{ display: "none" }}
-                />
-                {prodPhotoUrl && (
-                  <button
-                    type="button"
-                    className="apBtnRemove"
-                    style={{ width: "fit-content" }}
-                    onClick={() => {
-                      setProdPhotoUrl("");
-                      setPhotoStatus("");
-                      setPhotoError("");
-                    }}
-                  >
-                    Remove photo
-                  </button>
-                )}
-              </div>
-            </div>
-
-            {photoStatus && (
-              <p style={{ margin: "10px 0 0", fontSize: "0.85rem", color: "#166534", fontWeight: 600 }}>
-                {photoStatus}
-              </p>
-            )}
-            {photoError && (
-              <p style={{ margin: "10px 0 0", fontSize: "0.85rem", color: "#b91c1c", fontWeight: 600 }}>
-                {photoError}
-              </p>
-            )}
-          </section>
-
-          {/* More section, closed by default */}
+          {/* More details (collapsed by default) */}
           <details className="apCard apMoreCard">
-            <summary className="apMoreSummary">More (photo URL, SKU, barcode)</summary>
+            <summary className="apMoreSummary">{t("More details (SKU, barcode, photo URL)", "ព័ត៌មានបន្ថែម (SKU, បាកូដ, តំណរូប)")}</summary>
             <div className="apMoreBody">
               <div className="apField">
-                <label htmlFor="apPhotoUrl">Photo URL (saved automatically on upload)</label>
-                <input
-                  id="apPhotoUrl"
-                  type="url"
-                  placeholder="https://..."
-                  value={prodPhotoUrl}
-                  onChange={(e) => setProdPhotoUrl(e.target.value)}
-                />
+                <label htmlFor="apPhotoUrl">{t("Photo URL", "តំណរូបភាព")}</label>
+                <input id="apPhotoUrl" type="url" placeholder="https://..." value={prodPhotoUrl} onChange={(e) => setProdPhotoUrl(e.target.value)} />
               </div>
               <div className="apField">
                 <label htmlFor="apSku">SKU</label>
-                <input
-                  id="apSku"
-                  type="text"
-                  placeholder="Optional"
-                  value={prodSku}
-                  onChange={(e) => setProdSku(e.target.value)}
-                />
+                <input id="apSku" type="text" placeholder={t("Optional", "ស្រេចចិត្ត")} value={prodSku} onChange={(e) => setProdSku(e.target.value)} />
               </div>
-              <div className="apField" style={{ marginBottom: 0 }}>
-                <label htmlFor="apBarcode">Barcode</label>
-                <input
-                  id="apBarcode"
-                  type="text"
-                  placeholder="Optional"
-                  value={prodBarcode}
-                  onChange={(e) => setProdBarcode(e.target.value)}
-                />
+              <div className="apField">
+                <label htmlFor="apBarcode">{t("Barcode", "បាកូដ")}</label>
+                <input id="apBarcode" type="text" placeholder={t("Optional", "ស្រេចចិត្ត")} value={prodBarcode} onChange={(e) => setProdBarcode(e.target.value)} />
               </div>
             </div>
           </details>
+
+          {/* Product visibility & delete (Edit mode only) */}
+          {isEditing && (onToggleAvailable || onDelete) && (
+            <section className="apCard apDangerCard">
+              <div className="apDangerRow">
+                <div className="apDangerInfo">
+                  <strong>{t("Product status", "ស្ថានភាពផលិតផល")}</strong>
+                  <small>
+                    {isAvailable === false
+                      ? t("Currently hidden from cashier & menu.", "កំពុងលាក់ពីម៉ាស៊ីនគិតលុយ និងម៉ឺនុយ។")
+                      : t("Visible and ready to sell.", "បង្ហាញ និងរួចរាល់សម្រាប់លក់។")}
+                  </small>
+                </div>
+                <div className="apDangerActions">
+                  {onToggleAvailable && (
+                    <button type="button" className="apBtnSecondary" disabled={busy} onClick={onToggleAvailable}>
+                      {isAvailable === false ? t("Make available", "ដាក់លក់វិញ") : t("Hide product", "លាក់ផលិតផល")}
+                    </button>
+                  )}
+                  {onDelete && (
+                    <button type="button" className="apBtnRemove" disabled={busy} onClick={onDelete}>
+                      {t("Delete product", "លុបផលិតផល")}
+                    </button>
+                  )}
+                </div>
+              </div>
+            </section>
+          )}
         </div>
       </div>
     </form>

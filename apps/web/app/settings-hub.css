@@ -1,0 +1,348 @@
+/* ==========================================================================
+   Settings Hub — 9/10 grouped, focused, responsive Settings experience
+   ========================================================================== */
+
+.settingsHub {
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+  color: #291c3e;
+  min-width: 0;
+}
+
+/* Left category sidebar (desktop) */
+.settingsNav {
+  position: sticky;
+  top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid #e7dff1;
+  border-radius: 20px;
+  background: #ffffff;
+  box-shadow: 0 2px 12px rgba(42, 26, 68, 0.04);
+}
+
+.settingsNavBtn {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  background: transparent;
+  color: #3d2c56;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.settingsNavBtn:hover {
+  background: #f7f3fc;
+}
+
+.settingsNavBtn[aria-pressed="true"] {
+  background: #65449a;
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(101, 68, 154, 0.22);
+}
+
+.settingsNavIcon {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: #f2ecf9;
+  color: #65449a;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.settingsNavBtn[aria-pressed="true"] .settingsNavIcon {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+
+.settingsNavText {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.settingsNavText strong {
+  font-size: 0.88rem;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.settingsNavText small {
+  font-size: 0.72rem;
+  opacity: 0.72;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Right focused content pane */
+.settingsContent {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.settingsSectionHead {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0 2px;
+}
+
+.settingsSectionHead h2 {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 760;
+  color: #241838;
+  letter-spacing: -0.02em;
+}
+
+.settingsSectionHead p {
+  margin: 0;
+  font-size: 0.82rem;
+  color: #77688a;
+}
+
+/* Consistent cohesive styling for EVERY card inside Settings */
+.settingsContent > .card,
+.settingsContent > form.card,
+.settingsContent > section.card {
+  margin: 0;
+  padding: 18px;
+  border: 1px solid #e7dff1;
+  border-radius: 20px;
+  background: #ffffff;
+  color: #291c3e;
+  box-shadow: 0 2px 10px rgba(42, 26, 68, 0.04);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.settingsContent .card h2,
+.settingsContent .card h3 {
+  margin: 0;
+  color: #25193a;
+}
+
+.settingsContent .card h2 {
+  font-size: 1.02rem;
+  font-weight: 750;
+}
+
+.settingsContent .card .subtitle,
+.settingsContent .card p {
+  color: #746585;
+}
+
+.settingsContent .fieldRow {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 0;
+  color: #53406c;
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+
+.settingsContent .fieldRow input,
+.settingsContent .fieldRow select,
+.settingsContent .fieldRow textarea {
+  width: 100%;
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid #dfd5ec;
+  border-radius: 12px;
+  background: #faf8fd;
+  color: #25193a;
+  font: inherit;
+  font-size: 0.9rem;
+  transition: border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+}
+
+.settingsContent .fieldRow input:focus,
+.settingsContent .fieldRow select:focus,
+.settingsContent .fieldRow textarea:focus {
+  outline: none;
+  background: #ffffff;
+  border-color: #7c5cb0;
+  box-shadow: 0 0 0 3px rgba(124, 92, 176, 0.14);
+}
+
+.settingsContent .primaryBtn {
+  width: fit-content;
+  min-height: 40px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 12px;
+  background: #65449a;
+  color: #ffffff;
+  font-size: 0.86rem;
+  font-weight: 650;
+  box-shadow: 0 4px 12px rgba(101, 68, 154, 0.22);
+}
+
+.settingsContent .primaryBtn:hover:not(:disabled) {
+  background: #553586;
+}
+
+.settingsContent .secondaryBtn {
+  min-height: 40px;
+  border-radius: 12px;
+}
+
+/* Business settings clean 2-col grid */
+.settingsBizGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.settingsFieldHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.settingsPercentPill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #efe7fa;
+  color: #553880;
+  font-size: 0.72rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+.settingsCardFoot {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 4px;
+}
+
+/* Product card theme selector polish */
+.settingsHub .productThemeChoices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.settingsHub .productThemeChoices label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  border: 1.5px solid #e6ddf2;
+  border-radius: 14px;
+  background: #faf8fd;
+  color: #3d2c56;
+  font-size: 0.82rem;
+  font-weight: 650;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+
+.settingsHub .productThemeChoices label.selected {
+  border-color: #65449a;
+  background: #f5effd;
+  color: #321d54;
+  box-shadow: 0 0 0 3px rgba(101, 68, 154, 0.12);
+}
+
+/* Mobile & Tablet: horizontal pill tabs + compact cards */
+@media (max-width: 860px) {
+  .settingsHub {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .settingsNav {
+    position: static;
+    flex-direction: row;
+    overflow-x: auto;
+    gap: 6px;
+    padding: 6px;
+    border-radius: 16px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .settingsNavBtn {
+    flex: 0 0 auto;
+    width: auto;
+    padding: 7px 11px;
+    gap: 8px;
+    border-radius: 12px;
+  }
+
+  .settingsNavIcon {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+  }
+
+  .settingsNavIcon svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .settingsNavText small {
+    display: none;
+  }
+
+  .settingsNavText strong {
+    font-size: 0.82rem;
+  }
+
+  .settingsContent {
+    gap: 10px;
+  }
+
+  .settingsContent > .card,
+  .settingsContent > form.card,
+  .settingsContent > section.card {
+    padding: 13px;
+    gap: 11px;
+    border-radius: 16px;
+  }
+
+  .settingsBizGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .settingsContent .primaryBtn {
+    width: 100%;
+  }
+
+  .settingsHub .productThemeChoices {
+    gap: 7px;
+  }
+
+  .settingsHub .productThemeChoices label {
+    padding: 9px 6px;
+    font-size: 0.75rem;
+  }
+}
